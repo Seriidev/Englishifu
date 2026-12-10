@@ -1,21 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { applyCors, getAuthenticatedUser } from '../../../_lib/auth.js'
 import { dbUnavailableResponse, isDbConfigured, sql } from '../../../_lib/db.js'
+import { isAllowedMeetingUrl } from '../../../_lib/meetLink.js'
 import { publicMediaUrl } from '../../../_lib/saveMedia.js'
-
-function isValidMeetLink(url: string): boolean {
-  try {
-    const u = new URL(url)
-    return (
-      (u.protocol === 'https:' || u.protocol === 'http:') &&
-      (u.hostname.includes('meet.google.com') ||
-        u.hostname.includes('zoom.us') ||
-        u.hostname.includes('teams.microsoft.com'))
-    )
-  } catch {
-    return false
-  }
-}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCors(res)
@@ -31,7 +18,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         SELECT
           s.id, s.host_tutor_id, s.title, s.description, s.topic_tags,
           s.level_tag, s.starts_at, s.duration_minutes, s.max_participants,
-          s.meeting_link, s.created_at,
+          s.created_at,
           u.full_name AS host_name,
           u.avatar_url AS host_avatar,
           u.handle AS host_handle,
@@ -87,7 +74,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!startsAt || Number.isNaN(new Date(startsAt).getTime())) {
       return res.status(400).json({ error: 'Invalid startsAt' })
     }
-    if (!meetingLink || !isValidMeetLink(meetingLink)) {
+    if (!meetingLink || !isAllowedMeetingUrl(meetingLink)) {
       return res.status(400).json({
         error: 'Provide a valid Google Meet / Zoom / Teams link',
       })

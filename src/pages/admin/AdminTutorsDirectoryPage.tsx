@@ -10,6 +10,7 @@ import { AdminAvatar, AdminMessageLink, AdminUserId } from './AdminUserId'
 import { StatusBadge } from '../../components/shared/StatusBadge'
 import { adminPageTitle } from './adminUi'
 import SearchField from '../../components/shared/SearchField'
+import AppSelect from '../../components/shared/AppSelect'
 
 export default function AdminTutorsDirectoryPage() {
   const [q, setQ] = useState('')
@@ -94,28 +95,30 @@ export default function AdminTutorsDirectoryPage() {
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
         <label className="flex items-center gap-2">
           Min rating
-          <select
-            className="rounded-lg border border-slate-200 px-2 py-1"
-            value={minRating}
-            onChange={(e) => setMinRating(Number(e.target.value))}
-          >
-            <option value={0}>Any</option>
-            <option value={3}>3+</option>
-            <option value={4}>4+</option>
-            <option value={4.5}>4.5+</option>
-          </select>
+          <AppSelect
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm"
+            value={String(minRating)}
+            onChange={(next) => setMinRating(Number(next))}
+            options={[
+              { value: '0', label: 'Any' },
+              { value: '3', label: '3+' },
+              { value: '4', label: '4+' },
+              { value: '4.5', label: '4.5+' },
+            ]}
+          />
         </label>
         <label className="flex items-center gap-2">
           Sort
-          <select
-            className="rounded-lg border border-slate-200 px-2 py-1"
+          <AppSelect
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm"
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            <option value="rating">Rating</option>
-            <option value="price">Price</option>
-            <option value="name">Name</option>
-          </select>
+            onChange={setSort}
+            options={[
+              { value: 'rating', label: 'Rating' },
+              { value: 'price', label: 'Price' },
+              { value: 'name', label: 'Name' },
+            ]}
+          />
         </label>
       </div>
       <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
@@ -184,19 +187,18 @@ export default function AdminTutorsDirectoryPage() {
                         >
                           Open public profile
                         </Link>
-                        <select
+                        <AppSelect
                           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                           value={row.status}
-                          onChange={(e) => {
-                            void patchAdminTutor(row.id, {
-                              status: e.target.value,
-                            }).then(load)
+                          onChange={(next) => {
+                            void patchAdminTutor(row.id, { status: next }).then(load)
                           }}
-                        >
-                          <option value="approved">approved</option>
-                          <option value="pending">pending</option>
-                          <option value="incomplete">incomplete</option>
-                        </select>
+                          options={[
+                            { value: 'approved', label: 'approved' },
+                            { value: 'pending', label: 'pending' },
+                            { value: 'incomplete', label: 'incomplete' },
+                          ]}
+                        />
                         <button
                           type="button"
                           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold"

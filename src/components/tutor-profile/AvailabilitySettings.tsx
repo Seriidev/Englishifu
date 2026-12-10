@@ -9,6 +9,7 @@ import {
   syncApiSession,
 } from '../../utils/bookingApi'
 import { useAuth } from '../../auth/AuthContext'
+import AppSelect from '../shared/AppSelect'
 
 function formatTimeDisplay(time: string): string {
   const raw = String(time).slice(0, 5)
@@ -114,31 +115,27 @@ export default function AvailabilitySettings({
       <form onSubmit={(e) => void onSubmit(e)} className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className={labelClass}>
           Day
-          <select
+          <AppSelect
             className={fieldClass}
-            value={dayOfWeek}
-            onChange={(e) => setDayOfWeek(Number(e.target.value))}
-          >
-            {WEEKDAY_LABELS.map((label, i) => (
-              <option key={label} value={i}>
-                {label}
-              </option>
-            ))}
-          </select>
+            value={String(dayOfWeek)}
+            onChange={(next) => setDayOfWeek(Number(next))}
+            options={WEEKDAY_LABELS.map((label, index) => ({
+              value: String(index),
+              label,
+            }))}
+          />
         </label>
         <label className={labelClass}>
           Slot length
-          <select
+          <AppSelect
             className={fieldClass}
-            value={slotDurationMinutes}
-            onChange={(e) => setSlotDurationMinutes(Number(e.target.value))}
-          >
-            {[30, 45, 60, 90].map((m) => (
-              <option key={m} value={m}>
-                {m} minutes
-              </option>
-            ))}
-          </select>
+            value={String(slotDurationMinutes)}
+            onChange={(next) => setSlotDurationMinutes(Number(next))}
+            options={[30, 45, 60, 90].map((minutes) => ({
+              value: String(minutes),
+              label: `${minutes} minutes`,
+            }))}
+          />
         </label>
         <label className={labelClass}>
           Start

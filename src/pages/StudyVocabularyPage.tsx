@@ -6,6 +6,7 @@ import {
 } from 'react-icons/hi2'
 import { useAuth } from '../auth/AuthContext'
 import VocabWordCard from '../components/study/vocabulary/VocabWordCard'
+import { FilterScrollRow } from '../components/study/library/LibraryFilterMenu'
 import { mockToeflVocabulary } from '../mocks/studyContentMock'
 import type { VocabTopic } from '../types/studyContent'
 import { readSavedVocabIds, writeSavedVocabIds } from '../utils/vocabStorage'
@@ -90,14 +91,16 @@ export default function StudyVocabularyPage() {
               : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
           }`}
           aria-pressed={myWordsOnly}
+          aria-label={`My words, ${savedIds.length} learned`}
         >
           <Pin className="h-4 w-4" aria-hidden />
+          <span className="tabular-nums">{savedIds.length}</span>
           My words
         </button>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
+        <FilterScrollRow>
           {TOPICS.map((item) => {
             const active = topic === item.id
             return (
@@ -105,7 +108,7 @@ export default function StudyVocabularyPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setTopic(item.id)}
-                className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition ${
                   active
                     ? 'bg-indigo-500 text-white hover:bg-indigo-600'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -115,7 +118,7 @@ export default function StudyVocabularyPage() {
               </button>
             )
           })}
-        </div>
+        </FilterScrollRow>
 
         <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
           <button

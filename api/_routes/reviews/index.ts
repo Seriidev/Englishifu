@@ -121,7 +121,7 @@ async function createBookingReview(
     RETURNING *
   `
 
-  await notifyTutor(booking.tutor_id, studentName, rating)
+  await notifyTutor(booking.tutor_id, studentId, studentName, rating)
   return res.status(201).json({ review: rows[0] })
 }
 
@@ -142,6 +142,19 @@ async function createProfileReview(
   if (!tutorId) return res.status(404).json({ error: 'Tutor not found' })
   if (tutorId === studentId) {
     return res.status(400).json({ error: 'You cannot review yourself' })
+  }
+
+  const lesson = await sql`
+    SELECT 1 FROM bookings
+    WHERE tutor_id = ${tutorId}
+      AND student_id = ${studentId}
+      AND status = 'completed'
+    LIMIT 1
+  `
+  if (lesson.rows.length === 0) {
+    return res.status(400).json({
+      error: 'You can review a teacher after a completed lesson',
+    })
   }
 
   const { rows } = await sql`

@@ -16,8 +16,20 @@ import { saveTestResult } from '../../utils/adminPanelApi'
 import { returnToFromState } from '../../utils/sectionReturn'
 import LeaveSectionModal from '../shared/LeaveSectionModal'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { requestTestFeedback } from '../../scoring/testFeedback'
 
-type Phase = 'section' | 'transition' | 'break'
+type Phase = 'section' | 'transition' | 'break' | 'analyzing'
+type AnalyzingStep = 'scoring' | 'report'
+
+/** Background speaking scoring (ASR + AI per answer) can take a while on slow networks. */
+const PENDING_TIMEOUT_MS = 120_000
+
+function settleWithin<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise.catch(() => fallback),
+    new Promise<T>((resolve) => window.setTimeout(() => resolve(fallback), ms)),
+  ])
+}
 
 const SECTION_LABEL: Record<FullTestSection, string> = {
   reading: 'Reading',
@@ -32,8 +44,11 @@ const BREAK_SECONDS = 10
 export default function FullTestOrchestrator() {
   const navigate = useNavigate()
   const returnTo = returnToFromState(useLocation().state)
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const [startedAt] = useState(() => Date.now())
+  const [analyzingStep, setAnalyzingStep] = useState<AnalyzingStep>('scoring')
+  const pendingRef = useRef<Partial<Record<FullTestSection, Promise<SectionScore>>>>({})
+  const unmountedRef = useRef(false)
   const [sectionIndex, setSectionIndex] = useState(0)
   const [phase, setPhase] = useState<Phase>('section')
   const [countdown, setCountdown] = useState(TRANSITION_SECONDS)
@@ -48,12 +63,39 @@ export default function FullTestOrchestrator() {
     void registerToeflTryOnce()
   }, [])
 
+  useEffect(() => {
+    unmountedRef.current = false
+    return () => {
+      unmountedRef.current = true
+    }
+  }, [])
+
   const currentSection = FULL_TEST_ORDER[sectionIndex]
   const nextSection = FULL_TEST_ORDER[sectionIndex + 1]
 
   const finishTest = useCallback(
-    (results: Record<FullTestSection, SectionScore>) => {
-      const full = buildFullTestResult(results, startedAt)
+    async (provisional: Record<FullTestSection, SectionScore>) => {
+      const completedAt = Date.now()
+      setPhase('analyzing')
+      setAnalyzingStep('scoring')
+
+      const results = { ...provisional }
+      await Promise.all(
+        FULL_TEST_ORDER.map(async (section) => {
+          const pending = pendingRef.current[section]
+          if (pending) {
+            results[section] = await settleWithin(pending, PENDING_TIMEOUT_MS, provisional[section])
+          }
+        }),
+      )
+      if (unmountedRef.current) return
+
+      setAnalyzingStep('report')
+      const full = buildFullTestResult(results, startedAt, completedAt)
+      const aiReport = await requestTestFeedback(full, lang)
+      if (unmountedRef.current) return
+      if (aiReport) full.aiReport = aiReport
+
       saveFullTestResult(full)
       void saveTestResult({
         testType: 'full-test',
@@ -68,18 +110,19 @@ export default function FullTestOrchestrator() {
       })
       navigate('/results', { state: { result: full, returnTo }, replace: true })
     },
-    [navigate, returnTo, startedAt],
+    [lang, navigate, returnTo, startedAt],
   )
 
   const handleSectionComplete = useCallback(
-    (score: SectionScore) => {
+    (score: SectionScore, final?: Promise<SectionScore>) => {
       const section = FULL_TEST_ORDER[sectionIndex]
       const nextResults = { ...resultsRef.current, [section]: score }
       resultsRef.current = nextResults
       setSectionResults(nextResults)
+      if (final) pendingRef.current[section] = final
 
       if (sectionIndex >= FULL_TEST_ORDER.length - 1) {
-        finishTest(nextResults as Record<FullTestSection, SectionScore>)
+        void finishTest(nextResults as Record<FullTestSection, SectionScore>)
         return
       }
 
@@ -124,6 +167,48 @@ export default function FullTestOrchestrator() {
 
   const doneCount = Object.keys(sectionResults).length
   const progressLabel = `Section ${Math.min(sectionIndex + 1, 4)} of 4 · ${doneCount}/4 complete`
+
+  if (phase === 'analyzing') {
+    const steps: { id: AnalyzingStep; label: string }[] = [
+      { id: 'scoring', label: 'Checking your speaking answers and essays' },
+      { id: 'report', label: 'Finding your weak areas' },
+    ]
+    const activeIndex = steps.findIndex((step) => step.id === analyzingStep)
+    return (
+      <div className="flex min-h-svh items-center justify-center bg-[#f7f9fc] px-6">
+        <div
+          className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-8 text-center shadow-sm"
+          role="status"
+          aria-live="polite"
+        >
+          <p className="text-xs font-bold tracking-[0.2em] text-brand uppercase">Full Test</p>
+          <h2 className="mt-3 text-2xl font-bold text-ink">Analyzing your test…</h2>
+          <div
+            className="mx-auto mt-6 h-10 w-10 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-500"
+            aria-hidden
+          />
+          <ul className="mt-6 space-y-2 text-left text-sm">
+            {steps.map((step, index) => (
+              <li
+                key={step.id}
+                className={
+                  index < activeIndex
+                    ? 'text-emerald-600'
+                    : index === activeIndex
+                      ? 'font-semibold text-ink'
+                      : 'text-muted'
+                }
+              >
+                {index < activeIndex ? '✓ ' : index === activeIndex ? '• ' : '○ '}
+                {step.label}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-xs text-muted">This usually takes under a minute.</p>
+        </div>
+      </div>
+    )
+  }
 
   if (phase === 'break' || phase === 'transition') {
     const title =

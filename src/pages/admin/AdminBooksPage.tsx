@@ -14,6 +14,7 @@ import {
   libraryTopicLabel,
 } from '../../data/libraryMeta'
 import { adminBtn, adminMuted, adminPageTitle } from './adminUi'
+import AppSelect from '../../components/shared/AppSelect'
 
 const empty = {
   title: '',
@@ -211,33 +212,29 @@ export default function AdminBooksPage() {
           </label>
           <label className="block text-sm font-medium">
             Level
-            <select
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            <AppSelect
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
               value={editing.level ?? 'A2'}
-              onChange={(e) => setEditing((s) => ({ ...s, level: e.target.value }))}
-            >
-              {LIBRARY_LEVEL_OPTIONS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+              onChange={(next) => setEditing((current) => ({ ...current, level: next }))}
+              options={LIBRARY_LEVEL_OPTIONS.map((item) => ({
+                value: item.id,
+                label: item.label,
+              }))}
+            />
           </label>
           <label className="block text-sm font-medium">
             Topic
-            <select
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            <AppSelect
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
               value={editing.category ?? 'literature'}
-              onChange={(e) =>
-                setEditing((s) => ({ ...s, category: e.target.value }))
+              onChange={(next) =>
+                setEditing((current) => ({ ...current, category: next }))
               }
-            >
-              {LIBRARY_TOPIC_OPTIONS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+              options={LIBRARY_TOPIC_OPTIONS.map((item) => ({
+                value: item.id,
+                label: item.label,
+              }))}
+            />
           </label>
           <label className="block text-sm font-medium">
             Description

@@ -1,7 +1,9 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ItemRecording, SpeakingSectionConfig, SpeakingTaskType } from '../types'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
 import { calculateSpeakingScore } from '../speakingScoring'
+import { transcribeRecording } from '../nvidiaAsr'
+import { scoreSpeakingSession } from '../scoreSpeakingItems'
 import type { SectionScore } from '../../scoring/overallScoring'
 import { useLanguage } from '../../i18n/LanguageContext'
 import ListenAndRepeatTask from './ListenAndRepeatTask'
@@ -23,8 +25,11 @@ type FlowStage =
 interface SpeakingSectionProps {
   config: SpeakingSectionConfig
   onExit: () => void
-  /** Full-test mode: skip self-rate UI and return a provisional mid-band score. */
-  onComplete?: (score: SectionScore) => void
+  /**
+   * Full-test mode: skip the results UI. Returns a provisional mid-band score right away
+   * plus the real ASR/AI score, which resolves in the background.
+   */
+  onComplete?: (score: SectionScore, final?: Promise<SectionScore>) => void
 }
 
 export default function SpeakingSection({
@@ -38,6 +43,7 @@ export default function SpeakingSection({
   const [lrIndex, setLrIndex] = useState(0)
   const [ivIndex, setIvIndex] = useState(0)
   const [recordings, setRecordings] = useState<ItemRecording[]>([])
+  const recordingsRef = useRef<ItemRecording[]>([])
   const [preparing, setPreparing] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
 
@@ -57,10 +63,14 @@ export default function SpeakingSection({
       blob: Blob | null,
       durationMs: number,
     ) => {
-      setRecordings((prev) => [
-        ...prev.filter((r) => r.itemId !== itemId),
+      const next = [
+        ...recordingsRef.current.filter((r) => r.itemId !== itemId),
         { itemId, taskType, blob, durationMs },
-      ])
+      ]
+      recordingsRef.current = next
+      setRecordings(next)
+      // Start ASR while the student answers the next item; results reuse the request.
+      if (blob) transcribeRecording(blob).catch(() => {})
     },
     [],
   )
@@ -95,9 +105,11 @@ export default function SpeakingSection({
       if (onComplete) {
         const itemCount =
           config.listenRepeatItems.length + config.interviewItems.length
-        // Provisional MVP score for full-test flow (self-rate skipped).
-        const scored = calculateSpeakingScore(Array(itemCount).fill(3))
-        onComplete({ rawScore: scored.rawScore, bandScore: scored.bandScore })
+        const provisional = calculateSpeakingScore(Array(itemCount).fill(3))
+        onComplete(
+          { rawScore: provisional.rawScore, bandScore: provisional.bandScore },
+          scoreSpeakingSession(config, recordingsRef.current),
+        )
       } else {
         setStage('results')
       }
@@ -106,6 +118,7 @@ export default function SpeakingSection({
 
   const restart = () => {
     recorder.release()
+    recordingsRef.current = []
     setRecordings([])
     setLrIndex(0)
     setIvIndex(0)

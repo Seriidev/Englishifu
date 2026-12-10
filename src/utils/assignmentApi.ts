@@ -1,4 +1,3 @@
-import { getApiToken } from './bookingApi'
 import type {
   AssignmentPriority,
   AssignmentRow,
@@ -16,10 +15,7 @@ async function parseError(res: Response): Promise<string> {
 }
 
 function authHeaders(): HeadersInit {
-  const token = getApiToken()
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' }
+  return { 'Content-Type': 'application/json' }
 }
 
 export async function fetchAssignments(

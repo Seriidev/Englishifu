@@ -55,6 +55,8 @@ const files = [
   'sql/speaking_club_requests.sql',
   'sql/tutor_follows.sql',
   'sql/tutor_specializations.sql',
+  'sql/password_reset.sql',
+  'sql/security_hardening.sql',
   'sql/assignments.sql',
   'sql/transfer_indexes.sql',
 ]

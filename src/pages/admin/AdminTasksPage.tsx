@@ -10,6 +10,7 @@ import {
 } from '../../utils/assignmentApi'
 import { fetchAdminTutorsDirectory } from '../../utils/adminPanelApi'
 import { adminBtn, adminInput, adminPageTitle } from './adminUi'
+import AppSelect from '../../components/shared/AppSelect'
 
 export default function AdminTasksPage() {
   const [rows, setRows] = useState<AssignmentRow[]>([])
@@ -120,15 +121,16 @@ export default function AdminTasksPage() {
         </label>
         <label className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
           Priority
-          <select
+          <AppSelect
             className={`${adminInput} mt-1`}
             value={priority}
-            onChange={(e) => setPriority(e.target.value as AssignmentPriority)}
-          >
-            <option value="low">Low</option>
-            <option value="normal">Normal</option>
-            <option value="urgent">Urgent</option>
-          </select>
+            onChange={(next) => setPriority(next as AssignmentPriority)}
+            options={[
+              { value: 'low', label: 'Low' },
+              { value: 'normal', label: 'Normal' },
+              { value: 'urgent', label: 'Urgent' },
+            ]}
+          />
         </label>
         <div className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
           Teachers

@@ -5,7 +5,9 @@ import {
 } from 'react-icons/hi2'
 import { useAuth } from '../auth/AuthContext'
 import LibraryBookCard from '../components/study/library/LibraryBookCard'
-import LibraryFilterMenu from '../components/study/library/LibraryFilterMenu'
+import LibraryFilterMenu, {
+  FilterScrollRow,
+} from '../components/study/library/LibraryFilterMenu'
 import SearchField from '../components/shared/SearchField'
 import { LIBRARY_LEVEL_OPTIONS, LIBRARY_TOPIC_OPTIONS } from '../data/libraryMeta'
 import { useBooks } from '../hooks/useBooks'
@@ -27,7 +29,7 @@ const TOPIC_FILTERS: { id: 'all' | LibraryCategory; label: string }[] = [
 
 function LibraryGridSkeleton() {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden>
+    <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4" aria-hidden>
       {Array.from({ length: 8 }, (_, index) => (
         <li
           key={index}
@@ -134,38 +136,40 @@ export default function StudyLibraryPage() {
           placeholder="Search"
         />
 
-        <button
-          type="button"
-          onClick={() => {
-            setLevel('all')
-            setCategory('all')
-            resetSearch()
-          }}
-          className={`w-fit rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            showingAll
-              ? 'bg-indigo-500 text-white hover:bg-indigo-600'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15'
-          }`}
-        >
-          All
-        </button>
+        <FilterScrollRow>
+          <button
+            type="button"
+            onClick={() => {
+              setLevel('all')
+              setCategory('all')
+              resetSearch()
+            }}
+            className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition ${
+              showingAll
+                ? 'bg-indigo-500 text-white hover:bg-indigo-600'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15'
+            }`}
+          >
+            All
+          </button>
 
-        <LibraryFilterMenu
-          label="All levels"
-          value={level}
-          options={LEVEL_FILTERS}
-          onChange={setLevel}
-        />
+          <LibraryFilterMenu
+            label="All levels"
+            value={level}
+            options={LEVEL_FILTERS}
+            onChange={setLevel}
+          />
 
-        <LibraryFilterMenu
-          label="All topics"
-          value={category}
-          options={TOPIC_FILTERS}
-          onChange={(value) => {
-            setCategory(value)
-            setPage(1)
-          }}
-        />
+          <LibraryFilterMenu
+            label="All topics"
+            value={category}
+            options={TOPIC_FILTERS}
+            onChange={(value) => {
+              setCategory(value)
+              setPage(1)
+            }}
+          />
+        </FilterScrollRow>
 
         <div className="flex shrink-0 items-center gap-2 self-end lg:border-l lg:border-slate-200 lg:pl-3 dark:lg:border-white/15">
           <button
@@ -224,7 +228,7 @@ export default function StudyLibraryPage() {
               : 'No books to show right now.'}
         </p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           {visibleBooks.map((item) => (
             <li key={item.id}>
               <LibraryBookCard

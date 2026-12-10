@@ -56,6 +56,7 @@ export interface AppUserRow {
   marketing_opt_in?: boolean | null
   is_suspended?: boolean | null
   email_unsubscribed?: boolean | null
+  email_verified?: boolean | null
 }
 
 export type PublicUserDto =

@@ -7,6 +7,7 @@ import {
   setAdminCookie,
   verifyAdminSession,
 } from '../../_lib/adminAuth.js'
+import { rejectIfLimited } from '../../_lib/rateLimit.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCors(res)
@@ -29,18 +30,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(503).json({ error: 'ADMIN_PASSWORD is not configured' })
   }
 
+  if (await rejectIfLimited(req, res, 'admin-login', 8, 15 * 60 * 1000)) {
+    return
+  }
+
   const password =
     typeof req.body?.password === 'string' ? req.body.password : ''
   if (!checkAdminPassword(password)) {
     return res.status(401).json({ error: 'Invalid password' })
   }
 
-  try {
-    const token = createAdminSessionToken()
-    setAdminCookie(res, token)
-    return res.status(200).json({ ok: true, token })
-  } catch (err) {
-    console.error('admin login:', err)
-    return res.status(500).json({ error: 'Failed to create admin session' })
-  }
+  setAdminCookie(res, createAdminSessionToken())
+  return res.status(200).json({ ok: true })
 }

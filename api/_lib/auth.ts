@@ -52,19 +52,42 @@ export function signToken(user: AuthUser | string): string {
   return jwt.sign({ userId }, secret, { expiresIn: TOKEN_TTL_SEC })
 }
 
-export function readUserIdFromToken(token: string): string | null {
+type SessionStamp = { userId: string; issuedAtMs: number | null }
+
+function readJwtStamp(token: string): SessionStamp | null {
   const secret = sessionSecret()
   if (!secret) return null
   try {
     const payload = jwt.verify(token, secret) as {
       userId?: string
       sub?: string
+      iat?: number
     }
     const id = payload.userId || payload.sub
-    return id || null
+    if (!id) return null
+    return {
+      userId: id,
+      issuedAtMs: typeof payload.iat === 'number' ? payload.iat * 1000 : null,
+    }
   } catch {
     return null
   }
+}
+
+export function readUserIdFromToken(token: string): string | null {
+  return readJwtStamp(token)?.userId ?? null
+}
+
+/** Allow a few seconds of clock skew so a token issued right after a password change stays valid. */
+function passwordChangeAllowsSession(
+  issuedAtMs: number | null,
+  changedAt: unknown,
+): boolean {
+  if (!changedAt) return true
+  const changedMs = new Date(changedAt as string | number | Date).getTime()
+  if (!Number.isFinite(changedMs)) return true
+  if (issuedAtMs == null) return false
+  return issuedAtMs + 15_000 >= changedMs
 }
 
 /** @deprecated Profile fields are loaded from DB — token only has userId. */
@@ -174,20 +197,28 @@ export function clearSessionCookie(res: VercelResponse) {
   res.setHeader('Set-Cookie', parts.join('; '))
 }
 
-export function readUserIdFromRequest(req: VercelRequest): string | null {
-  const token = getSessionCookie(req) || getBearerToken(req)
+export function readSessionStamp(req: VercelRequest): SessionStamp | null {
+  const token = getSessionCookie(req)
   if (!token) return null
-  return readUserIdFromToken(token) || readUserIdFromLegacyHmac(token)
+  const jwtStamp = readJwtStamp(token)
+  if (jwtStamp) return jwtStamp
+  const legacyId = readUserIdFromLegacyHmac(token)
+  return legacyId ? { userId: legacyId, issuedAtMs: null } : null
+}
+
+export function readUserIdFromRequest(req: VercelRequest): string | null {
+  return readSessionStamp(req)?.userId ?? null
 }
 
 export async function getAuthenticatedUser(
   req: VercelRequest,
 ): Promise<AuthUser | null> {
-  const userId = readUserIdFromRequest(req)
-  if (!userId) return null
+  const stamp = readSessionStamp(req)
+  if (!stamp) return null
+  const userId = stamp.userId
   try {
     const { rows } = await sql`
-      SELECT id, email, full_name, handle, role, is_suspended
+      SELECT id, email, full_name, handle, role, is_suspended, password_changed_at, email_verified
       FROM app_users
       WHERE id = ${userId}
       LIMIT 1
@@ -200,9 +231,14 @@ export async function getAuthenticatedUser(
           handle: string
           role: AppRole
           is_suspended?: boolean | null
+          password_changed_at?: string | Date | null
+          email_verified?: boolean | null
         }
       | undefined
-    if (!row || row.is_suspended) return null
+    if (!row || row.is_suspended || row.email_verified === false) return null
+    if (!passwordChangeAllowsSession(stamp.issuedAtMs, row.password_changed_at)) {
+      return null
+    }
     return {
       id: row.id,
       role: row.role,
@@ -210,8 +246,37 @@ export async function getAuthenticatedUser(
       fullName: row.full_name,
       email: row.email,
     }
-  } catch {
-    return null
+  } catch (err) {
+    const message = err instanceof Error ? err.message : ''
+    if (!/password_changed_at/i.test(message)) return null
+    try {
+      const { rows } = await sql`
+        SELECT id, email, full_name, handle, role, is_suspended
+        FROM app_users
+        WHERE id = ${userId}
+        LIMIT 1
+      `
+      const row = rows[0] as
+        | {
+            id: string
+            email: string
+            full_name: string
+            handle: string
+            role: AppRole
+            is_suspended?: boolean | null
+          }
+        | undefined
+      if (!row || row.is_suspended) return null
+      return {
+        id: row.id,
+        role: row.role,
+        handle: row.handle,
+        fullName: row.full_name,
+        email: row.email,
+      }
+    } catch {
+      return null
+    }
   }
 }
 
@@ -228,7 +293,7 @@ async function selectAppUser(
             xp, daily_streak, last_activity_date, placement_completed_at,
             status, position, specializations, years_of_experience, about_me, hourly_rate_usd,
             certifications, updated_at, referral_code, marketing_opt_in,
-            is_suspended, email_unsubscribed
+            is_suspended, email_unsubscribed, email_verified
           FROM app_users
           WHERE id = ${value}
           LIMIT 1
@@ -241,7 +306,7 @@ async function selectAppUser(
               xp, daily_streak, last_activity_date, placement_completed_at,
               status, position, specializations, years_of_experience, about_me, hourly_rate_usd,
               certifications, updated_at, referral_code, marketing_opt_in,
-              is_suspended, email_unsubscribed
+              is_suspended, email_unsubscribed, email_verified
             FROM app_users
             WHERE lower(email) = ${value}
             LIMIT 1
@@ -253,7 +318,7 @@ async function selectAppUser(
               xp, daily_streak, last_activity_date, placement_completed_at,
               status, position, specializations, years_of_experience, about_me, hourly_rate_usd,
               certifications, updated_at, referral_code, marketing_opt_in,
-              is_suspended, email_unsubscribed
+              is_suspended, email_unsubscribed, email_verified
             FROM app_users
             WHERE lower(handle) = ${value}
             LIMIT 1
@@ -296,11 +361,9 @@ export function authUserFromRow(row: AppUserRow): AuthUser {
 export function issueSession(
   res: VercelResponse,
   row: AppUserRow,
-): { user: PublicUserDto; token: string } {
-  const authUser = authUserFromRow(row)
-  const token = signToken(authUser)
-  setSessionCookie(res, token)
-  return { user: rowToPublicUser(row), token }
+): { user: PublicUserDto } {
+  setSessionCookie(res, signToken(authUserFromRow(row)))
+  return { user: rowToPublicUser(row) }
 }
 
 export async function upsertAppUser(user: AuthUser): Promise<void> {

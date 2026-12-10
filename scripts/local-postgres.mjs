@@ -110,7 +110,10 @@ export async function ensureLocalPostgres() {
 async function startLocalCluster(url, parsed) {
   if (!(await canConnect(url))) {
     console.log('[db] Starting local Postgres…')
-    const dockerOk = await tryDockerUp()
+    // An existing data/pg folder is the live database. Do not start a fresh
+    // Docker cluster on the same port or those users disappear.
+    const embeddedExists = fs.existsSync(path.join(dataDir, 'PG_VERSION'))
+    const dockerOk = embeddedExists ? false : await tryDockerUp()
     let up = false
     if (dockerOk) {
       for (let i = 0; i < 20; i += 1) {
@@ -154,9 +157,21 @@ async function startLocalCluster(url, parsed) {
 
 const SQL_FILES = [
   'sql/bookings.sql',
+  'sql/booking_pending.sql',
   'sql/notifications_reviews_speaking.sql',
   'sql/admin_moderation.sql',
   'sql/auth_migration.sql',
+  'sql/admin_panel.sql',
+  'sql/library_books.sql',
+  'sql/student_boosts.sql',
+  'sql/teacher_messages.sql',
+  'sql/speaking_club_requests.sql',
+  'sql/tutor_follows.sql',
+  'sql/tutor_specializations.sql',
+  'sql/password_reset.sql',
+  'sql/security_hardening.sql',
+  'sql/assignments.sql',
+  'sql/transfer_indexes.sql',
 ]
 
 async function migrateIfNeeded(url) {

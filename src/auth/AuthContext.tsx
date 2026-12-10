@@ -60,10 +60,18 @@ interface AuthContextValue {
   ) => Promise<{ ok: true; user: PublicUser } | { ok: false; error: string }>
   registerAsStudent: (
     input: CreateStudentInput,
-  ) => Promise<{ ok: true; user: PublicUser } | { ok: false; error: string }>
+  ) => Promise<
+    | { ok: true; user: PublicUser }
+    | { ok: true; verifyEmail: true }
+    | { ok: false; error: string }
+  >
   registerAsTutor: (
     input: CreateTutorInput,
-  ) => Promise<{ ok: true; user: PublicUser } | { ok: false; error: string }>
+  ) => Promise<
+    | { ok: true; user: PublicUser }
+    | { ok: true; verifyEmail: true }
+    | { ok: false; error: string }
+  >
   completeProfile: (
     input: CompleteTutorProfileInput,
   ) => Promise<{ ok: true; user: PublicUser } | { ok: false; error: string }>
@@ -136,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerAsStudent = useCallback(async (input: CreateStudentInput) => {
     const result = await registerStudent(input)
     if ('error' in result) return { ok: false as const, error: result.error }
+    if ('verifyEmail' in result) return { ok: true as const, verifyEmail: true as const }
     setUser(result.user)
     void syncApiSession(result.user)
     return { ok: true as const, user: result.user }
@@ -144,6 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerAsTutor = useCallback(async (input: CreateTutorInput) => {
     const result = await registerTutor(input)
     if ('error' in result) return { ok: false as const, error: result.error }
+    if ('verifyEmail' in result) return { ok: true as const, verifyEmail: true as const }
     setUser(result.user)
     void syncApiSession(result.user)
     return { ok: true as const, user: result.user }

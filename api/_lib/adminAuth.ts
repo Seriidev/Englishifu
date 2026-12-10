@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'crypto'
+import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 const COOKIE_NAME = 'englishcore_admin'
@@ -77,22 +77,22 @@ export function verifyAdminSession(req: VercelRequest): boolean {
 
 export function checkAdminPassword(password: string): boolean {
   const expected = process.env.ADMIN_PASSWORD || process.env.ADMIN_SECRET
-  if (!expected) return false
-  try {
-    const a = Buffer.from(password)
-    const b = Buffer.from(expected)
-    if (a.length !== b.length) return false
-    return timingSafeEqual(a, b)
-  } catch {
-    return false
-  }
+  if (!expected || !password) return false
+  const a = createHash('sha256').update(password).digest()
+  const b = createHash('sha256').update(expected).digest()
+  return timingSafeEqual(a, b)
+}
+
+function adminCookieSecure(): string {
+  const secure =
+    Boolean(process.env.VERCEL) && process.env.VERCEL_ENV !== 'development'
+  return secure ? '; Secure' : ''
 }
 
 export function setAdminCookie(res: VercelResponse, token: string) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
   res.setHeader(
     'Set-Cookie',
-    `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(TTL_MS / 1000)}${secure}`,
+    `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(TTL_MS / 1000)}${adminCookieSecure()}`,
   )
 }
 

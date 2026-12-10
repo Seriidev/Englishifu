@@ -1,4 +1,3 @@
-import { getApiToken } from './bookingApi'
 import { XP_REWARDS } from './xpCalculation'
 import type { LeaderboardEntry } from '../types/studyContent'
 
@@ -15,10 +14,7 @@ export type StudentXpStats = {
 }
 
 function authHeaders(): HeadersInit {
-  const token = getApiToken()
-  return token
-    ? { Authorization: `Bearer ${token}` }
-    : {}
+  return {}
 }
 
 async function parseError(res: Response): Promise<string> {

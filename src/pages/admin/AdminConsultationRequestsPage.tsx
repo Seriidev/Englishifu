@@ -3,6 +3,7 @@ import {
   fetchAdminConsultations,
   patchConsultationStatus,
 } from '../../utils/adminPanelApi'
+import AppSelect from '../../components/shared/AppSelect'
 
 export default function AdminConsultationRequestsPage() {
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([])
@@ -57,20 +58,18 @@ export default function AdminConsultationRequestsPage() {
                   </p>
                 ) : null}
               </div>
-              <select
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              <AppSelect
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                 value={String(row.status || 'new')}
-                onChange={(e) => {
-                  void patchConsultationStatus(
-                    Number(row.id),
-                    e.target.value,
-                  ).then(load)
+                onChange={(next) => {
+                  void patchConsultationStatus(Number(row.id), next).then(load)
                 }}
-              >
-                <option value="new">new</option>
-                <option value="contacted">contacted</option>
-                <option value="closed">closed</option>
-              </select>
+                options={[
+                  { value: 'new', label: 'new' },
+                  { value: 'contacted', label: 'contacted' },
+                  { value: 'closed', label: 'closed' },
+                ]}
+              />
             </div>
           </article>
         ))}

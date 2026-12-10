@@ -14,6 +14,7 @@ import {
 } from '../../utils/assignmentApi'
 import { fetchTutorStudents } from '../../utils/adminApi'
 import { syncApiSession } from '../../utils/bookingApi'
+import AppSelect from '../../components/shared/AppSelect'
 
 type Tab = 'inbox' | 'sent'
 
@@ -282,17 +283,16 @@ function CreateHomeworkModal({
           </label>
           <label className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
             Priority
-            <select
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900"
+            <AppSelect
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900"
               value={priority}
-              onChange={(e) =>
-                setPriority(e.target.value as AssignmentPriority)
-              }
-            >
-              <option value="low">Low</option>
-              <option value="normal">Normal</option>
-              <option value="urgent">Urgent</option>
-            </select>
+              onChange={(next) => setPriority(next as AssignmentPriority)}
+              options={[
+                { value: 'low', label: 'Low' },
+                { value: 'normal', label: 'Normal' },
+                { value: 'urgent', label: 'Urgent' },
+              ]}
+            />
           </label>
         </div>
         <p className="mt-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">

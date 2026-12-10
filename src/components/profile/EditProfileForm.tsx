@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { useTheme } from '../../theme/ThemeContext'
 import { dashboardPathForRole, studentPublicProfilePath } from '../../utils/authStorage'
 import BrandMark from '../shared/BrandMark'
+import CountrySelect from '../shared/CountrySelect'
 import { listCountryNames, matchStoredCountry } from '../../utils/countries'
 import {
   hasEditProfileErrors,
@@ -171,19 +172,12 @@ export default function EditProfileForm() {
               <label className={labelClass} htmlFor="edit-country">
                 Country
               </label>
-              <select
+              <CountrySelect
                 id="edit-country"
-                className={fieldClass}
                 value={form.city ?? ''}
-                onChange={(e) => setField('city', e.target.value)}
-              >
-                <option value="">Select country</option>
-                {countries.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+                countries={countries}
+                onChange={(value) => setField('city', value)}
+              />
             </div>
 
             <div>

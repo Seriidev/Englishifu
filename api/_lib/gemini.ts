@@ -66,6 +66,8 @@ export async function geminiGenerateJson(options: {
   system: string
   parts: GeminiPart[]
   schema: GeminiSchema
+  /** Thinking models spend part of this budget before writing the JSON. */
+  maxOutputTokens?: number
 }): Promise<Record<string, unknown>> {
   const keys = uniqueGeminiKeys(
     ...(Array.isArray(options.apiKey) ? options.apiKey : [options.apiKey]),
@@ -99,7 +101,7 @@ export async function geminiGenerateJson(options: {
           contents: [{ role: 'user', parts: options.parts }],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 2048,
+            maxOutputTokens: options.maxOutputTokens ?? 2048,
             responseMimeType: 'application/json',
             responseSchema: options.schema,
           },

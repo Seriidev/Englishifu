@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ItemRecording, SpeakingSectionConfig } from '../types'
+import { calculateSpeakingScore } from '../speakingScoring'
 import {
-  calculateSpeakingScore,
-  itemScoreFromSpeakingRubric,
-  scoreSpeakingWithAI,
-} from '../speakingScoring'
-import type { SpeakingRubricScore } from '../../types/aiRubric'
+  isAbort,
+  scoreSpeakingItem,
+  speakingResultItems,
+  type ItemResult,
+} from '../scoreSpeakingItems'
 
 interface SpeakingResultsProps {
   config: SpeakingSectionConfig
@@ -16,41 +17,16 @@ interface SpeakingResultsProps {
 
 type ScoreStatus = 'analyzing' | 'ready' | 'partial'
 
-interface ItemAiResult {
-  itemId: string
-  label: string
-  prompt: string
-  score: number
-  ai?: SpeakingRubricScore
-  error?: string
-}
-
 export default function SpeakingResults({
   config,
   recordings,
   onRestart,
   onExit,
 }: SpeakingResultsProps) {
-  const allItems = useMemo(
-    () => [
-      ...config.listenRepeatItems.map((i) => ({
-        id: i.id,
-        label: 'Listen & Repeat',
-        prompt: i.transcript,
-        taskType: 'listen-and-repeat' as const,
-      })),
-      ...config.interviewItems.map((i) => ({
-        id: i.id,
-        label: 'Interview',
-        prompt: i.questionText,
-        taskType: 'interview' as const,
-      })),
-    ],
-    [config],
-  )
+  const allItems = useMemo(() => speakingResultItems(config), [config])
 
   const [status, setStatus] = useState<ScoreStatus>('analyzing')
-  const [itemResults, setItemResults] = useState<ItemAiResult[]>([])
+  const [itemResults, setItemResults] = useState<ItemResult[]>([])
   const [progress, setProgress] = useState({ done: 0, total: allItems.length })
   const [audioUrls, setAudioUrls] = useState<Record<string, string>>({})
 
@@ -69,82 +45,36 @@ export default function SpeakingResults({
 
   useEffect(() => {
     const controller = new AbortController()
-    let cancelled = false
 
     async function run() {
       setStatus('analyzing')
       setProgress({ done: 0, total: allItems.length })
-      const next: ItemAiResult[] = []
-      let failures = 0
+      const next: ItemResult[] = []
 
       for (let i = 0; i < allItems.length; i++) {
-        if (cancelled) return
         const item = allItems[i]
-        const rec = recordings.find((r) => r.itemId === item.id)
-
-        if (!rec?.blob) {
-          failures += 1
-          next.push({
-            itemId: item.id,
-            label: item.label,
-            prompt: item.prompt,
-            score: 0,
-            error: 'No audio captured',
-          })
-        } else {
-          try {
-            const ai = await scoreSpeakingWithAI(
-              rec.blob,
-              item.prompt,
-              item.taskType,
+        try {
+          next.push(
+            await scoreSpeakingItem(
+              item,
+              recordings.find((r) => r.itemId === item.id),
               controller.signal,
-            )
-            next.push({
-              itemId: item.id,
-              label: item.label,
-              prompt: item.prompt,
-              score: itemScoreFromSpeakingRubric(ai),
-              ai,
-            })
-          } catch (err) {
-            if (
-              cancelled ||
-              controller.signal.aborted ||
-              (err instanceof Error && err.name === 'AbortError')
-            ) {
-              return
-            }
-            failures += 1
-            const detail = err instanceof Error ? err.message : ''
-            const rateLimited = /429|503|quota|rate limit|high demand/i.test(detail)
-            next.push({
-              itemId: item.id,
-              label: item.label,
-              prompt: item.prompt,
-              score: 3,
-              error: rateLimited
-                ? 'AI is rate-limited right now — provisional mid score used. Wait a minute and try again.'
-                : 'AI scoring unavailable — provisional mid score used.',
-            })
-          }
+            ),
+          )
+        } catch (err) {
+          if (controller.signal.aborted || isAbort(err)) return
+          next.push({ itemId: item.id, score: 3, error: 'Scoring failed — provisional mid score used.' })
         }
-
-        if (!cancelled) {
-          setProgress({ done: i + 1, total: allItems.length })
-          setItemResults([...next])
-        }
+        if (controller.signal.aborted) return
+        setProgress({ done: i + 1, total: allItems.length })
+        setItemResults([...next])
       }
 
-      if (!cancelled) {
-        setStatus(failures > 0 ? 'partial' : 'ready')
-      }
+      setStatus(next.some((r) => r.error || r.asrError) ? 'partial' : 'ready')
     }
 
     void run()
-    return () => {
-      cancelled = true
-      controller.abort()
-    }
+    return () => controller.abort()
   }, [allItems, recordings])
 
   const result = useMemo(() => {
@@ -167,7 +97,7 @@ export default function SpeakingResults({
         />
         <h2 className="mt-6 text-2xl font-bold text-ink">Analyzing your responses…</h2>
         <p className="mt-2 text-sm text-muted">
-          Transcribing speech and applying TOEFL Preparation-style speaking rubrics. This can
+          Recognizing your speech and applying TOEFL Preparation-style speaking rubrics. This can
           take under a minute.
         </p>
         <p className="mt-4 text-xs text-muted">
@@ -185,7 +115,7 @@ export default function SpeakingResults({
         </p>
         <h2 className="mt-2 text-3xl font-bold text-ink">Speaking Complete</h2>
         <p className="mt-2 text-sm text-muted">
-          AI rubric scores for fluency, language use, and topic development.
+          Listen &amp; Repeat is scored by word accuracy; interviews by the AI rubric.
         </p>
         {status === 'analyzing' && (
           <p className="mt-2 text-xs font-medium text-brand">
@@ -216,8 +146,8 @@ export default function SpeakingResults({
       </div>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-muted">
-        Pronunciation isn&apos;t assessed by text-based AI scoring — this estimate
-        focuses on fluency, grammar, and content.
+        Pronunciation isn&apos;t assessed directly — scores are based on the recognized
+        text: accuracy, fluency, grammar, and content.
       </p>
 
       <ul className="mt-8 space-y-4">
@@ -248,7 +178,73 @@ export default function SpeakingResults({
                 <p className="mt-3 text-xs text-muted">No audio captured</p>
               )}
 
-              {scored?.ai && (
+              {!scored && (
+                <div className="mt-3 flex items-center gap-2 text-xs text-muted">
+                  <span
+                    className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand border-t-transparent"
+                    aria-hidden
+                  />
+                  Recognizing speech…
+                </div>
+              )}
+
+              {scored?.transcript !== undefined && (
+                <div className="mt-3 rounded-xl bg-gray-50 px-3 py-2">
+                  <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+                    You said
+                  </p>
+                  <p className="mt-1 text-sm text-ink">
+                    {scored.transcript || (
+                      <span className="text-muted italic">No speech recognized</span>
+                    )}
+                  </p>
+                </div>
+              )}
+
+              {scored?.repeat && (
+                <div className="mt-3 text-sm text-ink">
+                  <p>
+                    <span className="font-semibold">
+                      {Math.round(scored.repeat.accuracy * 100)}% word accuracy
+                    </span>{' '}
+                    <span className="text-muted">
+                      · {scored.repeat.matchedWords}/{scored.repeat.referenceWords} words matched
+                    </span>
+                  </p>
+                  {scored.repeat.missedWords.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs text-muted">Missed or changed:</span>
+                      {scored.repeat.missedWords.map((word, i) => (
+                        <span
+                          key={`${word}-${i}`}
+                          className="rounded-md bg-red-50 px-1.5 py-0.5 text-xs font-medium text-red-700"
+                        >
+                          {word}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {scored?.basics && (
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      ['Words', scored.basics.wordCount],
+                      ['Words / min', scored.basics.wordsPerMinute],
+                      ['Fillers', scored.basics.fillerCount],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label} className="rounded-xl bg-gray-50 px-2 py-2 text-center">
+                      <p className="text-base font-bold text-ink">{value}</p>
+                      <p className="text-[11px] text-muted">{label}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {scored?.ai ? (
                 <div className="mt-4 space-y-3">
                   <div className="grid grid-cols-3 gap-2">
                     {(
@@ -267,20 +263,24 @@ export default function SpeakingResults({
                       </div>
                     ))}
                   </div>
-                  <p className="text-sm leading-relaxed text-ink">
-                    {scored.ai.feedback}
-                  </p>
-                  {scored.ai.transcript && (
-                    <details className="rounded-xl bg-gray-50 px-3 py-2">
-                      <summary className="cursor-pointer text-xs font-semibold text-muted">
-                        Transcript
-                      </summary>
-                      <p className="mt-2 text-sm text-ink">{scored.ai.transcript}</p>
-                    </details>
-                  )}
+                  <p className="text-sm leading-relaxed text-ink">{scored.ai.feedback}</p>
                 </div>
+              ) : (
+                scored?.basics && (
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink">
+                    {scored.basics.notes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                    <li className="text-xs text-muted">
+                      Basic estimate from the transcript (AI rubric unavailable).
+                    </li>
+                  </ul>
+                )
               )}
 
+              {scored?.asrError && (
+                <p className="mt-3 text-xs text-amber-700">{scored.asrError}</p>
+              )}
               {scored?.error && (
                 <p className="mt-3 text-xs text-amber-700">{scored.error}</p>
               )}
@@ -291,7 +291,7 @@ export default function SpeakingResults({
 
       {status === 'partial' && (
         <p className="mt-6 text-center text-xs text-amber-700">
-          Some items could not be scored by AI. Check API keys and try again later.
+          Some items could not be fully analyzed. Try again later.
         </p>
       )}
 

@@ -37,9 +37,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!row) return res.status(404).json({ error: 'Profile not found' })
 
     const user = rowToPublicUser(row)
+    const auth = await getAuthenticatedUser(req)
+    const isOwner = Boolean(auth && auth.id === user.id)
     if (row.role === 'tutor') {
-      const auth = await getAuthenticatedUser(req)
-      const isOwner = Boolean(auth && auth.id === user.id)
       if (!isOwner) {
         if (row.is_suspended) {
           return res.status(404).json({ error: 'Profile not found' })
@@ -49,14 +49,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         }
       }
     }
-    if (!user.isPublicProfile) {
-      const auth = await getAuthenticatedUser(req)
-      if (!auth || auth.id !== user.id) {
-        return res.status(404).json({ error: 'Profile not found' })
-      }
+    if (!user.isPublicProfile && !isOwner) {
+      return res.status(404).json({ error: 'Profile not found' })
     }
 
-    return res.status(200).json({ user })
+    const visible = isOwner ? user : { ...user, email: undefined }
+    return res.status(200).json({ user: visible })
   } catch (err) {
     console.error('GET users/[handle]:', err)
     return res.status(500).json({ error: 'Failed to load profile' })

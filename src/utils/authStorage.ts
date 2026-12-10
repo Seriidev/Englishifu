@@ -7,8 +7,6 @@ import {
   type UserRole,
 } from '../types/user'
 import type { CefrLevel } from '../types/cefr'
-import { setApiToken } from './bookingApi'
-
 const AUTH_TIMEOUT_MS = 25_000
 
 function authFetch(input: RequestInfo | URL, init?: RequestInit) {
@@ -28,11 +26,20 @@ async function parseError(res: Response): Promise<string> {
   return `Request failed (${res.status})`
 }
 
-type AuthOk = { user: PublicUser; token?: string }
+type AuthOk = { user: PublicUser }
+type AuthPending = { verifyEmail: true }
 type AuthErr = { error: string }
 
-async function readAuthResponse(res: Response): Promise<AuthOk | AuthErr> {
-  let data: { user?: PublicUser; token?: string; error?: string } = {}
+async function readAuthResponse(
+  res: Response,
+  allowVerify: true,
+): Promise<AuthOk | AuthPending | AuthErr>
+async function readAuthResponse(res: Response): Promise<AuthOk | AuthErr>
+async function readAuthResponse(
+  res: Response,
+  allowVerify = false,
+): Promise<AuthOk | AuthPending | AuthErr> {
+  let data: { user?: PublicUser; error?: string; verifyEmail?: boolean } = {}
   try {
     data = (await res.json()) as typeof data
   } catch {
@@ -41,9 +48,11 @@ async function readAuthResponse(res: Response): Promise<AuthOk | AuthErr> {
   if (!res.ok) {
     return { error: data.error || (await parseError(res)) }
   }
-  if (!data.user) return { error: 'Invalid server response' }
-  if (data.token) setApiToken(data.token)
-  return { user: data.user, token: data.token }
+  if (!data.user) {
+    if (allowVerify && data.verifyEmail) return { verifyEmail: true }
+    return { error: 'Invalid server response' }
+  }
+  return { user: data.user }
 }
 
 /** Hydrate session from httpOnly cookie (and refresh Bearer token). */
@@ -171,7 +180,7 @@ export interface SaveStudentPlacementInput {
 
 export async function registerStudent(
   input: CreateStudentInput,
-): Promise<{ user: PublicUser } | { error: string }> {
+): Promise<{ user: PublicUser } | { verifyEmail: true } | { error: string }> {
   try {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
@@ -186,7 +195,7 @@ export async function registerStudent(
         marketingOptIn: Boolean(input.marketingOptIn),
       }),
     })
-    return readAuthResponse(res)
+    return readAuthResponse(res, true)
   } catch {
     return {
       error:
@@ -197,7 +206,7 @@ export async function registerStudent(
 
 export async function registerTutor(
   input: CreateTutorInput,
-): Promise<{ user: PublicUser } | { error: string }> {
+): Promise<{ user: PublicUser } | { verifyEmail: true } | { error: string }> {
   try {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
@@ -212,7 +221,7 @@ export async function registerTutor(
         marketingOptIn: Boolean(input.marketingOptIn),
       }),
     })
-    return readAuthResponse(res)
+    return readAuthResponse(res, true)
   } catch {
     return {
       error:
@@ -321,8 +330,30 @@ export async function updateOwnAvatar(
   }
 }
 
-export async function resetPassword(
+export async function requestPasswordReset(
   email: string,
+): Promise<{ ok: true; message?: string } | { error: string }> {
+  try {
+    const res = await fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email }),
+    })
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean
+      message?: string
+      error?: string
+    }
+    if (!res.ok) return { error: data.error || 'Could not send reset email' }
+    return { ok: true, message: data.message }
+  } catch {
+    return { error: 'Could not send reset email' }
+  }
+}
+
+export async function resetPassword(
+  token: string,
   password: string,
   confirmPassword: string,
 ): Promise<{ ok: true } | { error: string }> {
@@ -331,7 +362,7 @@ export async function resetPassword(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ email, password, confirmPassword }),
+      body: JSON.stringify({ token, password, confirmPassword }),
     })
     const data = (await res.json().catch(() => ({}))) as {
       ok?: boolean

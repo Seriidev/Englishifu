@@ -16,16 +16,25 @@ export default defineConfig(({ mode }) => {
     process.env[key] = value
   }
 
+  const homeServer = process.env.HOME_SERVER === '1'
+
   return {
     plugins: [react(), tailwindcss(), seoPlugin(), vercelApiPlugin()],
     optimizeDeps: {
       include: ['react-icons/md'],
     },
     server: {
+      // Home server is reached through a tunnel. Bind only localhost so the
+      // database port is never what the internet talks to.
+      host: homeServer ? '127.0.0.1' : undefined,
+      port: homeServer ? 5173 : undefined,
+      strictPort: homeServer,
+      allowedHosts: homeServer ? true : undefined,
+      hmr: homeServer ? false : undefined,
       watch: {
         // Local Postgres writes WAL files every few seconds; watching them
         // full-reloads the app and makes the UI "disappear".
-        ignored: ['**/data/pg/**', '**/public/uploads/**'],
+        ignored: ['**/data/pg/**', '**/public/uploads/**', '**/.cache/**', '**/data/backups/**'],
       },
     },
   }

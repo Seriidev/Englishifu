@@ -10,6 +10,7 @@ import {
 import { AdminAvatar, AdminMessageLink, AdminUserId } from './AdminUserId'
 import { adminPageTitle } from './adminUi'
 import SearchField from '../../components/shared/SearchField'
+import AppSelect from '../../components/shared/AppSelect'
 
 export default function AdminStudentsPage() {
   const navigate = useNavigate()
@@ -84,16 +85,17 @@ export default function AdminStudentsPage() {
         >
           Search
         </button>
-        <select
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+        <AppSelect
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="xp">Sort by XP</option>
-          <option value="score">Sort by best score</option>
-          <option value="streak">Sort by streak</option>
-          <option value="name">Sort by name</option>
-        </select>
+          onChange={setSort}
+          options={[
+            { value: 'xp', label: 'Sort by XP' },
+            { value: 'score', label: 'Sort by best score' },
+            { value: 'streak', label: 'Sort by streak' },
+            { value: 'name', label: 'Sort by name' },
+          ]}
+        />
         <button
           type="button"
           disabled={chosen.length === 0}

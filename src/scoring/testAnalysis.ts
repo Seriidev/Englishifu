@@ -1,4 +1,5 @@
 import type { FullTestResult, FullTestSection } from './overallScoring'
+import { weakestInsights } from './testInsights'
 
 export type AnalysisAxisId =
   | FullTestSection
@@ -15,7 +16,11 @@ export interface WeakSpot {
   section: string
   sectionId: AnalysisAxisId
   band: number
+  /** How this section compares with the rest of the test. */
+  behind: string
   points: string[]
+  /** One thing the student should do themselves before the next attempt. */
+  work: string
   practicePath: string
 }
 
@@ -74,6 +79,53 @@ function clampBand(value: number): number {
   return Math.max(0, Math.min(MAX_BAND, value))
 }
 
+function spotFromSection(
+  result: FullTestResult,
+  id: FullTestSection,
+  band: number,
+  overall: number,
+  lowestBand: number,
+): WeakSpot {
+  const meta = SUBSKILLS[id]
+  const measured = weakestInsights(id, result[id].details).filter((item) => item.ratio < 0.8)
+  const gap = Math.round((overall - band) * 10) / 10
+  const behind =
+    band === lowestBand
+      ? 'Your lowest section'
+      : gap >= 0.5
+        ? `${gap.toFixed(1)} below your overall`
+        : 'Weaker than the rest of this test'
+
+  if (measured.length === 0) {
+    return {
+      id,
+      section: meta.label,
+      sectionId: id,
+      band,
+      behind,
+      points: meta.points,
+      work: 'The test only saved the band, not each question. Redo this section and write down every item you miss.',
+      practicePath: meta.path,
+    }
+  }
+
+  const worst = measured[0]
+  const fromTheirWork = result[id].details?.improvements?.find((line) => line.trim())
+  return {
+    id,
+    section: meta.label,
+    sectionId: id,
+    band,
+    behind,
+    points: measured.slice(0, 3).map((item) => `${item.label} — ${item.value}`),
+    work: (fromTheirWork ?? worst?.tip ?? 'Redo only the items you missed and say why the right answer is right.').slice(
+      0,
+      280,
+    ),
+    practicePath: meta.path,
+  }
+}
+
 export function buildTestAnalysis(
   result: FullTestResult | null,
 ): TestAnalysis {
@@ -115,34 +167,17 @@ export function buildTestAnalysis(
     { id: 'writing', band: writing },
   ]
 
+  const lowestBand = Math.min(...sectionScores.map((item) => item.band))
   const weakSpots: WeakSpot[] = sectionScores
     .filter((item) => item.band <= overall || item.band <= 3.5)
     .sort((a, b) => a.band - b.band)
     .slice(0, 3)
-    .map((item) => {
-      const meta = SUBSKILLS[item.id]
-      return {
-        id: item.id,
-        section: meta.label,
-        sectionId: item.id,
-        band: item.band,
-        points: meta.points,
-        practicePath: meta.path,
-      }
-    })
+    .map((item) => spotFromSection(result, item.id, item.band, overall, lowestBand))
 
   if (weakSpots.length === 0) {
     const lowest = [...sectionScores].sort((a, b) => a.band - b.band)[0]
     if (lowest) {
-      const meta = SUBSKILLS[lowest.id]
-      weakSpots.push({
-        id: lowest.id,
-        section: meta.label,
-        sectionId: lowest.id,
-        band: lowest.band,
-        points: meta.points,
-        practicePath: meta.path,
-      })
+      weakSpots.push(spotFromSection(result, lowest.id, lowest.band, overall, lowestBand))
     }
   }
 

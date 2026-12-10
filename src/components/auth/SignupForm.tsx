@@ -37,6 +37,7 @@ export default function SignupForm({ role }: SignupFormProps) {
   const [submitting, setSubmitting] = useState(false)
   const [marketingOptIn, setMarketingOptIn] = useState(false)
   const [consentError, setConsentError] = useState<string | null>(null)
+  const [checkEmail, setCheckEmail] = useState<string | null>(null)
 
   const isStudent = role === 'student'
 
@@ -71,6 +72,11 @@ export default function SignupForm({ role }: SignupFormProps) {
       return
     }
 
+    if ('verifyEmail' in result) {
+      setCheckEmail(email.trim())
+      return
+    }
+
     if (isStudent) {
       await claimPendingPlacement(result.user.id)
       await refreshUser()
@@ -79,6 +85,22 @@ export default function SignupForm({ role }: SignupFormProps) {
     navigate(isStudent ? '/profile/edit' : '/tutor/complete-profile', {
       replace: true,
     })
+  }
+
+  if (checkEmail) {
+    return (
+      <AuthShell
+        title="Check your email"
+        subtitle="Confirm the address before you log in."
+      >
+        <p className="text-sm text-ink">
+          We sent a confirmation link to {checkEmail}. It expires in 24 hours.
+        </p>
+        <Link to="/login" className={`${primaryBtnClass} mt-6 inline-flex`}>
+          Back to log in
+        </Link>
+      </AuthShell>
+    )
   }
 
   return (

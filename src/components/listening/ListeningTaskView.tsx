@@ -8,11 +8,12 @@ import {
 } from './playAudio'
 import ListeningIndicator from '../shared/ListeningIndicator'
 import { useLanguage } from '../../i18n/LanguageContext'
+import type { QuestionOutcome } from '../../scoring/testInsights'
 
 interface ListeningTaskViewProps {
   playable: ListeningPlayable
   questions: ListeningQuestion[]
-  onContinue: (correct: number, total: number) => void
+  onContinue: (correct: number, total: number, outcomes: QuestionOutcome[]) => void
 }
 
 type Phase = 'playing' | 'questions'
@@ -33,6 +34,7 @@ export default function ListeningTaskView({
   const playableRef = useRef(playable)
   playableRef.current = playable
   const clickAbortRef = useRef<AbortController | null>(null)
+  const outcomesRef = useRef<QuestionOutcome[]>([])
 
   const context = contextForItem(playable)
   const transcript = useMemo(() => transcriptForItem(playable), [playable])
@@ -50,6 +52,7 @@ export default function ListeningTaskView({
     setAnswered(false)
     setCorrectCount(0)
     setShowTranscript(false)
+    outcomesRef.current = []
 
     const run = async () => {
       try {
@@ -89,6 +92,10 @@ export default function ListeningTaskView({
     if (!question || answered) return
     setSelected(optionId)
     setAnswered(true)
+    outcomesRef.current.push({
+      prompt: question.prompt,
+      correct: optionId === question.correct_option_id,
+    })
     if (optionId === question.correct_option_id) {
       setCorrectCount((count) => count + 1)
     }
@@ -134,7 +141,7 @@ export default function ListeningTaskView({
       <div className="flex h-full flex-col justify-end">
         <button
           type="button"
-          onClick={() => onContinue(correctCount, questions.length)}
+          onClick={() => onContinue(correctCount, questions.length, outcomesRef.current)}
           className="w-full rounded-xl bg-indigo-500 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600"
         >
           Continue
@@ -237,7 +244,7 @@ export default function ListeningTaskView({
           <button
             type="button"
             disabled={!allDone}
-            onClick={() => onContinue(correctCount, questions.length)}
+            onClick={() => onContinue(correctCount, questions.length, outcomesRef.current)}
             className="w-full rounded-xl bg-indigo-500 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {allDone ? 'Continue' : t('toefl.submitContinue')}

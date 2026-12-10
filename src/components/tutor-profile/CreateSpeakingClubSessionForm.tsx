@@ -5,6 +5,7 @@ import {
   ensureApiSession,
 } from '../../utils/platformApi'
 import { toeflPreparationLabel } from '../../utils/toeflLabel'
+import AppSelect from '../shared/AppSelect'
 
 const LEVELS = ['A2', 'B1', 'B2', 'C1', 'All levels']
 const TOPICS = [
@@ -121,31 +122,24 @@ export default function CreateSpeakingClubSessionForm({
             </label>
             <label className="text-xs font-semibold text-slate-500 uppercase">
               Level
-              <select
+              <AppSelect
                 className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium normal-case text-slate-900"
                 value={levelTag}
-                onChange={(e) => setLevelTag(e.target.value)}
-              >
-                {LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
+                onChange={setLevelTag}
+                options={LEVELS.map((level) => ({ value: level, label: level }))}
+              />
             </label>
             <label className="text-xs font-semibold text-slate-500 uppercase">
               Duration (min)
-              <select
+              <AppSelect
                 className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium normal-case text-slate-900"
-                value={durationMinutes}
-                onChange={(e) => setDurationMinutes(Number(e.target.value))}
-              >
-                {[30, 45, 60, 90].map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+                value={String(durationMinutes)}
+                onChange={(next) => setDurationMinutes(Number(next))}
+                options={[30, 45, 60, 90].map((minutes) => ({
+                  value: String(minutes),
+                  label: String(minutes),
+                }))}
+              />
             </label>
             <label className="text-xs font-semibold text-slate-500 uppercase">
               Max seats

@@ -1,4 +1,4 @@
--- Tasks (admin → tutor) and homework (tutor → student). Safe to re-run.
+-- Tasks (admin -> tutor) and homework (tutor -> student). Safe to re-run.
 
 CREATE TABLE IF NOT EXISTS assignments (
   id SERIAL PRIMARY KEY,

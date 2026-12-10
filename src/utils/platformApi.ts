@@ -2,11 +2,7 @@ import type { TutorListingCard } from '../types/tutorListing'
 import type { PublicUser } from '../types/user'
 import type { AppNotification, TutorReviewsResponse } from '../types/notifications'
 import type { SpeakingClubSession } from '../types/speakingClubSession'
-import {
-  clearApiToken,
-  getApiToken,
-  setApiToken,
-} from './bookingApi'
+import { clearApiToken } from './bookingApi'
 import { notifyStudentXpChanged } from './studentXp'
 
 async function parseError(res: Response): Promise<string> {
@@ -20,41 +16,18 @@ async function parseError(res: Response): Promise<string> {
 }
 
 function authHeaders(): HeadersInit {
-  const token = getApiToken()
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' }
+  return { 'Content-Type': 'application/json' }
 }
 
-export async function ensureApiSession(user: PublicUser) {
-  const existing = getApiToken()
-  if (existing) return existing
-  const res = await fetch('/api/auth/session', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify({
-      id: user.id,
-      role: user.role,
-      handle: user.handle,
-      fullName: user.fullName,
-      email: user.email,
-    }),
-  })
-  if (!res.ok) {
-    clearApiToken()
-    throw new Error(await parseError(res))
-  }
-  const data = (await res.json()) as { token: string }
-  setApiToken(data.token)
-  return data.token
+export async function ensureApiSession(_user: PublicUser) {
+  clearApiToken()
 }
 
 export async function fetchNotifications(): Promise<{
   notifications: AppNotification[]
   unreadCount: number
 }> {
-  const res = await fetch('/api/notifications', { headers: authHeaders() })
+  const res = await fetch('/api/notifications', { credentials: 'include', headers: authHeaders() })
   if (!res.ok) throw new Error(await parseError(res))
   return res.json() as Promise<{
     notifications: AppNotification[]
@@ -67,7 +40,7 @@ export async function markNotificationsRead(
 ): Promise<void> {
   const res = await fetch('/api/notifications/mark-read', {
     method: 'PATCH',
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
     body: JSON.stringify(
       notificationId != null ? { notificationId } : {},
     ),
@@ -99,7 +72,7 @@ export async function fetchTutorProfileStats(
 ): Promise<TutorProfileStats> {
   const res = await fetch(
     `/api/tutors/${encodeURIComponent(tutorId)}/stats`,
-    { headers: authHeaders() },
+    { credentials: 'include', headers: authHeaders() },
   )
   if (!res.ok) throw new Error(await parseError(res))
   return res.json() as Promise<TutorProfileStats>
@@ -113,7 +86,7 @@ export async function setTutorFollow(
     `/api/tutors/${encodeURIComponent(tutorId)}/follow`,
     {
       method: follow ? 'POST' : 'DELETE',
-      headers: authHeaders(),
+      credentials: 'include', headers: authHeaders(),
     },
   )
   if (!res.ok) throw new Error(await parseError(res))
@@ -142,7 +115,7 @@ export async function createReview(input: {
 }): Promise<void> {
   const res = await fetch('/api/reviews', {
     method: 'POST',
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
     body: JSON.stringify(input),
   })
   if (!res.ok) throw new Error(await parseError(res))
@@ -243,7 +216,7 @@ export async function createSpeakingClubSession(input: {
 }): Promise<ApiSpeakingClubSession> {
   const res = await fetch('/api/speaking-club/sessions', {
     method: 'POST',
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
     body: JSON.stringify(input),
   })
   if (!res.ok) throw new Error(await parseError(res))
@@ -256,7 +229,7 @@ export async function joinSpeakingClubSession(
 ): Promise<{ meetingLink: string; alreadyJoined?: boolean }> {
   const res = await fetch(`/api/speaking-club/sessions/${sessionId}/join`, {
     method: 'POST',
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
   })
   if (!res.ok) throw new Error(await parseError(res))
   const data = (await res.json()) as { meetingLink: string; alreadyJoined?: boolean }
@@ -278,7 +251,7 @@ export async function fetchMySpeakingClubRequests(): Promise<
   SpeakingClubRequest[]
 > {
   const res = await fetch('/api/speaking-club/requests', {
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
   })
   if (!res.ok) throw new Error(await parseError(res))
   const data = (await res.json()) as { requests: SpeakingClubRequest[] }
@@ -293,7 +266,7 @@ export async function createSpeakingClubRequest(input: {
 }): Promise<SpeakingClubRequest> {
   const res = await fetch('/api/speaking-club/requests', {
     method: 'POST',
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
     body: JSON.stringify(input),
   })
   if (!res.ok) throw new Error(await parseError(res))

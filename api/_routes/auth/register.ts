@@ -10,7 +10,10 @@ import {
 } from '../../_lib/auth.js'
 import { dbUnavailableResponse, isDbConfigured, sql } from '../../_lib/db.js'
 import { claimDailyLoginXp } from '../../_lib/dailyBonus.js'
+import { sendVerificationEmail } from '../../_lib/emailVerify.js'
+import { rejectIfLimited } from '../../_lib/rateLimit.js'
 import { allocateReferralCode } from '../../_lib/rewards.js'
+import type { AppUserRow } from '../../_lib/userMapper.js'
 
 /**
  * POST { role, fullName, email, password }
@@ -20,6 +23,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCors(res)
   if (req.method === 'OPTIONS') return res.status(204).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+
+  if (await rejectIfLimited(req, res, 'register', 8, 60 * 60 * 1000)) return
 
   if (!isDbConfigured()) {
     return res.status(503).json(dbUnavailableResponse())
@@ -45,8 +50,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!email || !email.includes('@')) {
     return res.status(400).json({ error: 'Valid email is required' })
   }
-  if (password.length < 6) {
-    return res.status(400).json({ error: 'Password must be at least 6 characters' })
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters' })
   }
 
   try {
@@ -65,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         INSERT INTO app_users (
           id, email, password_hash, full_name, handle, role,
           is_public_profile, xp, daily_streak, referral_code,
-          marketing_opt_in, created_at, updated_at
+          marketing_opt_in, email_verified, created_at, updated_at
         )
         VALUES (
           ${id},
@@ -79,23 +84,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           0,
           ${ownCode},
           ${marketingOptIn},
+          false,
           NOW(),
           NOW()
         )
         RETURNING *
       `
-      await attachReferral(id, email, referralCode)
-      await claimDailyLoginXp(id)
-      const fresh = (await fetchAppUserById(id)) ?? rows[0]
-      const session = issueSession(res, fresh)
-      return res.status(201).json(session)
+      return finishSignup(res, id, email, referralCode, rows[0] as AppUserRow, true)
     }
 
     const { rows } = await sql`
       INSERT INTO app_users (
         id, email, password_hash, full_name, handle, role,
         status, position, is_public_profile, daily_streak,
-        certifications, referral_code, marketing_opt_in,
+        certifications, referral_code, marketing_opt_in, email_verified,
         created_at, updated_at
       )
       VALUES (
@@ -112,18 +114,43 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ${'[]'}::jsonb,
         ${ownCode},
         ${marketingOptIn},
+        false,
         NOW(),
         NOW()
       )
       RETURNING *
     `
-    await attachReferral(id, email, referralCode)
-    const session = issueSession(res, rows[0])
-    return res.status(201).json(session)
+    return finishSignup(res, id, email, referralCode, rows[0] as AppUserRow, false)
   } catch (err) {
     console.error('auth/register:', err)
     return res.status(500).json({ error: 'Failed to register' })
   }
+}
+
+async function finishSignup(
+  res: VercelResponse,
+  id: string,
+  email: string,
+  referralCode: string,
+  row: AppUserRow,
+  claimXp: boolean,
+) {
+  const mailed = await sendVerificationEmail(id, email)
+  if (mailed.ok) {
+    await attachReferral(id, email, referralCode)
+    return res.status(201).json({ ok: true, verifyEmail: true })
+  }
+  if (mailed.skipped && !process.env.VERCEL) {
+    await sql`UPDATE app_users SET email_verified = true WHERE id = ${id}`
+    await attachReferral(id, email, referralCode)
+    if (claimXp) await claimDailyLoginXp(id)
+    const fresh = (await fetchAppUserById(id)) ?? row
+    return res.status(201).json(issueSession(res, fresh))
+  }
+  await sql`DELETE FROM app_users WHERE id = ${id}`
+  return res.status(503).json({
+    error: 'Could not send the confirmation email. Try again later.',
+  })
 }
 
 async function attachReferral(

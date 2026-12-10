@@ -40,87 +40,60 @@ function TutorPhoto({
 }
 
 function TutorCardBody({ tutor }: { tutor: TutorListingCard }) {
-  const tags = tutor.specialtyTags.slice(0, 2)
+  const role = toeflPreparationLabel(tutor.positionLabel)
+  const subjects = tutor.specialtyTags
+    .map((tag) => toeflPreparationLabel(tag))
+    .filter((tag) => tag.toLowerCase() !== role.toLowerCase())
+    .slice(0, 2)
 
   return (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <h3 className="truncate text-base font-bold text-slate-900">
-              {tutor.fullName}
-            </h3>
-            {tutor.isVerified ? (
-              <MdVerified
-                className="h-5 w-5 shrink-0 text-indigo-500"
-                title="Verified"
-                aria-label="Verified"
-              />
-            ) : null}
-          </div>
-          <p className="mt-0.5 text-sm text-slate-500">
-            {toeflPreparationLabel(tutor.positionLabel)}
-          </p>
-        </div>
-        <StatusBadge status={tutor.availabilityStatus} />
-      </div>
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {tags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-full border border-slate-800/80 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-900"
-          >
-            {toeflPreparationLabel(tag)}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-3 flex items-center justify-between gap-2 text-sm">
-        <span className="inline-flex items-center gap-1 text-slate-500">
-          <Star
-            className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-            aria-hidden
+      <h3 className="line-clamp-2 text-base font-bold leading-snug text-slate-900">
+        {tutor.fullName}
+        {tutor.isVerified ? (
+          <MdVerified
+            className="ml-1 inline h-4 w-4 align-[-2px] text-indigo-500"
+            title="Verified tutor"
+            aria-label="Verified tutor"
           />
-          {tutor.rating.toFixed(1)} ({tutor.reviewsCount} reviews)
+        ) : null}
+      </h3>
+      <p className="mt-1 text-sm text-slate-500">{role}</p>
+      {subjects.length > 0 ? (
+        <p className="mt-2 text-sm text-slate-700">Teaches {subjects.join(', ')}</p>
+      ) : null}
+
+      <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-slate-700">
+        <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" aria-hidden />
+        <span>
+          {tutor.rating.toFixed(1)} · {tutor.reviewsCount}{' '}
+          {tutor.reviewsCount === 1 ? 'review' : 'reviews'}
         </span>
-        <span className="shrink-0 font-medium text-slate-800">
-          $ {tutor.pricePerHour}/hour
-        </span>
-      </div>
+      </p>
+      <p className="mt-1 text-sm font-semibold text-slate-900">
+        ${tutor.pricePerHour} per hour
+      </p>
 
       <Link
         to={`/study/tutors/${tutor.handle}`}
-        className="mt-4 block w-full rounded-[12px] bg-indigo-500 py-2.5 text-center text-sm font-bold text-white transition hover:bg-indigo-600"
+        className="mt-4 inline-flex w-fit rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-600"
       >
-        Book
+        Book a lesson
       </Link>
     </>
   )
 }
 
-export default function TutorCard({
-  tutor,
-  viewMode = 'grid',
-}: TutorCardProps) {
-  if (viewMode === 'list') {
-    return (
-      <article className="flex overflow-hidden rounded-[24px] bg-white shadow-[0_10px_28px_rgba(0,0,0,0.12)] sm:flex-row">
-        <TutorPhoto
-          tutor={tutor}
-          className="h-44 w-full shrink-0 sm:h-auto sm:w-48 lg:w-56"
-        />
-        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-          <TutorCardBody tutor={tutor} />
-        </div>
-      </article>
-    )
-  }
-
+export default function TutorCard({ tutor }: TutorCardProps) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_10px_28px_rgba(0,0,0,0.12)]">
-      <TutorPhoto tutor={tutor} className="aspect-[5/4] w-full" />
-      <div className="flex flex-1 flex-col px-4 pt-3 pb-4">
+    <article className="flex min-h-36 flex-row overflow-hidden rounded-[24px] bg-white shadow-[0_10px_28px_rgba(0,0,0,0.12)]">
+      <div className="relative w-28 shrink-0 self-stretch sm:w-40 md:w-48">
+        <TutorPhoto tutor={tutor} className="absolute inset-0 h-full w-full" />
+        <div className="absolute bottom-2 left-2">
+          <StatusBadge status={tutor.availabilityStatus} />
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4">
         <TutorCardBody tutor={tutor} />
       </div>
     </article>

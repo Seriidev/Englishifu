@@ -1,5 +1,4 @@
 import type { TutorCertification, TutorStatus } from '../types/user'
-import { getApiToken } from './bookingApi'
 
 async function parseError(res: Response): Promise<string> {
   try {
@@ -12,10 +11,7 @@ async function parseError(res: Response): Promise<string> {
 }
 
 function authHeaders(): HeadersInit {
-  const token = getApiToken()
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' }
+  return { 'Content-Type': 'application/json' }
 }
 
 export interface PendingTutorRow {
@@ -38,14 +34,19 @@ export interface PendingTutorRow {
   updated_at?: string
 }
 
-export async function adminLogin(password: string): Promise<void> {
+export async function adminLogin(password: string): Promise<{ ok: true }> {
   const res = await fetch('/api/admin/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify({ password }),
   })
-  if (!res.ok) throw new Error(await parseError(res))
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean
+    error?: string
+  }
+  if (!res.ok || !data.ok) throw new Error(data.error || (await parseError(res)))
+  return { ok: true }
 }
 
 export async function adminLogout(): Promise<void> {
@@ -106,7 +107,7 @@ export async function submitTutorForReview(input: {
 }): Promise<void> {
   const res = await fetch('/api/tutors/submit-for-review', {
     method: 'POST',
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
     body: JSON.stringify(input),
   })
   if (!res.ok) throw new Error(await parseError(res))
@@ -116,7 +117,7 @@ export async function fetchTutorMe(): Promise<{
   id: string
   status: TutorStatus | string
 } | null> {
-  const res = await fetch('/api/tutors/me', { headers: authHeaders() })
+  const res = await fetch('/api/tutors/me', { credentials: 'include', headers: authHeaders() })
   if (res.status === 404) return null
   if (!res.ok) throw new Error(await parseError(res))
   const data = (await res.json()) as { tutor: { id: string; status: string } }
@@ -125,7 +126,7 @@ export async function fetchTutorMe(): Promise<{
 
 export async function fetchTutorKpis(tutorId: string) {
   const res = await fetch(`/api/tutors/${encodeURIComponent(tutorId)}/kpi`, {
-    headers: authHeaders(),
+    credentials: 'include', headers: authHeaders(),
   })
   if (!res.ok) throw new Error(await parseError(res))
   return res.json() as Promise<{
@@ -148,7 +149,7 @@ export async function fetchTutorKpis(tutorId: string) {
 export async function fetchTutorStudents(tutorId: string) {
   const res = await fetch(
     `/api/tutors/${encodeURIComponent(tutorId)}/students`,
-    { headers: authHeaders() },
+    { credentials: 'include', headers: authHeaders() },
   )
   if (!res.ok) throw new Error(await parseError(res))
   const data = (await res.json()) as {

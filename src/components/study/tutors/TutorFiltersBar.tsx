@@ -7,7 +7,7 @@ import {
   TUTOR_PRICE_PRESETS,
   TUTOR_SPECIALIZATIONS,
 } from '../../../mocks/tutorListingsMock'
-import LibraryFilterMenu from '../library/LibraryFilterMenu'
+import LibraryFilterMenu, { FilterScrollRow } from '../library/LibraryFilterMenu'
 import { toeflPreparationLabel } from '../../../utils/toeflLabel'
 
 const SORT_OPTIONS: { id: TutorSortBy; label: string }[] = [
@@ -49,8 +49,9 @@ export default function TutorFiltersBar() {
   const reset = () => setParams({}, { replace: true })
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 max-w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="min-w-0 w-full flex-1">
+        <FilterScrollRow>
         <LibraryFilterMenu
           label="All specializations"
           value={values.specialization}
@@ -108,9 +109,10 @@ export default function TutorFiltersBar() {
           ]}
           onChange={(value) => setKey('language', value)}
         />
+        </FilterScrollRow>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         <div className="flex items-center gap-2 text-sm text-slate-500">
           Sort:
           <LibraryFilterMenu

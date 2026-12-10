@@ -28,8 +28,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!allowed.has(testType)) {
     return res.status(400).json({ error: 'Invalid test type' })
   }
-  if (!Number.isFinite(overall)) {
-    return res.status(400).json({ error: 'overallBandScore is required' })
+  if (!Number.isFinite(overall) || overall < 0 || overall > 6) {
+    return res.status(400).json({ error: 'overallBandScore must be between 0 and 6' })
   }
 
   try {

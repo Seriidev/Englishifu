@@ -19,7 +19,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const user = await getAuthenticatedUser(req)
   if (!user) return res.status(401).json({ error: 'Unauthorized' })
-  if (user.role === 'tutor' && user.id !== tutorId) {
+  if (user.role !== 'tutor' || user.id !== tutorId) {
     return res.status(403).json({ error: 'Forbidden' })
   }
 

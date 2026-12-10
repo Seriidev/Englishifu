@@ -3,6 +3,23 @@ import { applyCors } from '../_lib/auth.js'
 
 const MAX_CHARS = 1_500_000
 
+async function fetchGutenberg(start: string): Promise<Response | null> {
+  let current = start
+  for (let hop = 0; hop < 3; hop += 1) {
+    const upstream = await fetch(current, {
+      headers: { 'User-Agent': 'Englishcore/1.0 (library reader)' },
+      redirect: 'manual',
+    })
+    if (upstream.status < 300 || upstream.status >= 400) return upstream
+    const location = upstream.headers.get('location')
+    if (!location) return null
+    const next = allowedTextUrl(new URL(location, current).toString())
+    if (!next) return null
+    current = next
+  }
+  return null
+}
+
 function allowedTextUrl(value: unknown) {
   if (typeof value !== 'string' || value.length > 500) return null
   let url: URL
@@ -28,11 +45,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!target) return res.status(400).json({ error: 'Invalid book address' })
 
   try {
-    const upstream = await fetch(target, {
-      headers: { 'User-Agent': 'Englishcore/1.0 (library reader)' },
-      redirect: 'follow',
-    })
-    if (!upstream.ok) {
+    const upstream = await fetchGutenberg(target)
+    if (!upstream?.ok) {
       return res.status(502).json({ error: 'Could not download this book' })
     }
     let text = await upstream.text()

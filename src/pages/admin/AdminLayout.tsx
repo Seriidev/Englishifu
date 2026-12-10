@@ -139,7 +139,7 @@ export default function AdminLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[240px]">
         <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur">
-          <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center gap-2 px-3 py-3 sm:px-6">
+          <div className="flex w-full min-w-0 items-center gap-2 px-4 py-3 sm:px-6">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -176,7 +176,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <div className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-clip px-3 py-5 sm:px-6 sm:py-8">
+        <div className="w-full min-w-0 flex-1 overflow-x-clip px-4 py-5 sm:px-6 sm:py-8">
           <Outlet />
         </div>
       </div>

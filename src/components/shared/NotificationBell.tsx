@@ -15,33 +15,24 @@ interface NotificationBellProps {
   buttonClassName?: string
 }
 
-type NoticeTab = 'all' | 'admin' | 'system'
-
-const ADMIN_TYPES = new Set(['admin_message', 'admin_task', 'tutor_rejected'])
-const SYSTEM_TYPES = new Set([
+const PLATFORM_TYPES = new Set([
+  'admin_message',
+  'admin_task',
+  'tutor_rejected',
   'referral_reward',
   'tutor_approved',
   'speaking_club_reminder',
   'booking_reminder',
 ])
 
-const TABS: { id: NoticeTab; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'admin', label: 'Admin' },
-  { id: 'system', label: 'System' },
-]
-
-function noticeTab(item: AppNotification): NoticeTab {
-  if (ADMIN_TYPES.has(item.type)) return 'admin'
-  if (item.type === 'xp_boost' && !item.actor_id) return 'system'
-  if (SYSTEM_TYPES.has(item.type)) return 'system'
-  return 'all'
+function isPlatformNotice(item: AppNotification): boolean {
+  if (PLATFORM_TYPES.has(item.type)) return true
+  return item.type === 'xp_boost' && !item.actor_id
 }
 
 function senderName(item: AppNotification): string {
   if (item.actor_name) return item.actor_name
-  if (noticeTab(item) === 'admin') return 'Admin'
-  if (noticeTab(item) === 'system') return 'Englishcore'
+  if (isPlatformNotice(item)) return 'Englishcore'
   return item.title
 }
 
@@ -91,7 +82,7 @@ function SenderMark({ item }: { item: AppNotification }) {
       />
     )
   }
-  const system = noticeTab(item) !== 'all' && !item.actor_name
+  const system = isPlatformNotice(item) && !item.actor_name
   return (
     <span
       className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
@@ -111,7 +102,6 @@ export default function NotificationBell({
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [isOpen, setIsOpen] = useState(false)
-  const [tab, setTab] = useState<NoticeTab>('all')
   const [opened, setOpened] = useState<AppNotification | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -167,7 +157,6 @@ export default function NotificationBell({
   if (!user) return null
 
   const hasUnread = unreadCount > 0
-  const visible = notifications.filter((item) => noticeTab(item) === tab)
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
@@ -237,32 +226,13 @@ export default function NotificationBell({
             </div>
           ) : (
             <>
-              <div className="flex border-b border-slate-100 px-2">
-                {TABS.map((item) => {
-                  const active = tab === item.id
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setTab(item.id)}
-                      className={`px-3 py-3 text-sm font-semibold ${
-                        active
-                          ? 'border-b-2 border-indigo-500 text-slate-900'
-                          : 'text-slate-400 hover:text-slate-600'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  )
-                })}
-              </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {visible.length === 0 ? (
+                {notifications.length === 0 ? (
                   <p className="p-6 text-center text-sm text-slate-400">
                     No notifications yet.
                   </p>
                 ) : (
-                  visible.map((item) => (
+                  notifications.map((item) => (
                     <button
                       key={item.id}
                       type="button"

@@ -1,29 +1,48 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
-import { resetPassword } from '../../utils/authStorage'
+import { requestPasswordReset, resetPassword } from '../../utils/authStorage'
 import AuthShell from './AuthShell'
 import { errorClass, fieldClass, labelClass, primaryBtnClass } from './formStyles'
 
 export default function ForgotPasswordForm() {
   const navigate = useNavigate()
   const [search] = useSearchParams()
+  const token = (search.get('token') || '').trim()
   const [email, setEmail] = useState(() => (search.get('email') || '').trim())
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [sent, setSent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
-  const onSubmit = async (e: FormEvent) => {
+  const onRequest = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-
     if (!email.trim() || !email.includes('@')) {
       setError('Enter a valid email')
       return
     }
+    setSubmitting(true)
+    try {
+      const result = await requestPasswordReset(email.trim())
+      if ('error' in result) {
+        setError(result.error)
+        return
+      }
+      setSent(true)
+    } catch {
+      setError('Could not send reset email. Try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const onReset = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
     if (password.length < 8) {
       setError('New password must be at least 8 characters')
       return
@@ -32,10 +51,9 @@ export default function ForgotPasswordForm() {
       setError('Passwords do not match')
       return
     }
-
     setSubmitting(true)
     try {
-      const result = await resetPassword(email.trim(), password, confirmPassword)
+      const result = await resetPassword(token, password, confirmPassword)
       if ('error' in result) {
         setError(result.error)
         return
@@ -48,26 +66,61 @@ export default function ForgotPasswordForm() {
     }
   }
 
+  if (!token) {
+    return (
+      <AuthShell
+        title="Reset password"
+        subtitle="Enter your email and we will send a reset link."
+      >
+        {sent ? (
+          <div className="space-y-4">
+            <p className="text-sm text-ink">
+              If an account exists for that email, we sent a link. It expires in
+              30 minutes.
+            </p>
+            <p className="text-center text-sm text-muted">
+              <Link to="/login" className="font-semibold text-brand hover:underline">
+                Back to log in
+              </Link>
+            </p>
+          </div>
+        ) : (
+          <form className="space-y-4" onSubmit={(e) => void onRequest(e)} noValidate>
+            <div>
+              <label className={labelClass} htmlFor="reset-email">
+                Your email
+              </label>
+              <input
+                id="reset-email"
+                type="email"
+                className={fieldClass}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+              />
+            </div>
+            {error ? <p className={errorClass}>{error}</p> : null}
+            <button type="submit" className={primaryBtnClass} disabled={submitting}>
+              {submitting ? 'Sending…' : 'Send reset link'}
+            </button>
+            <p className="text-center text-sm text-muted">
+              Remembered it?{' '}
+              <Link to="/login" className="font-semibold text-brand hover:underline">
+                Log in
+              </Link>
+            </p>
+          </form>
+        )}
+      </AuthShell>
+    )
+  }
+
   return (
     <AuthShell
-      title="Update password"
-      subtitle="Enter your email and choose a new password."
+      title="Choose a new password"
+      subtitle="This link works once and expires in 30 minutes."
     >
-      <form className="space-y-4" onSubmit={(e) => void onSubmit(e)} noValidate>
-        <div>
-          <label className={labelClass} htmlFor="reset-email">
-            Your email
-          </label>
-          <input
-            id="reset-email"
-            type="email"
-            className={fieldClass}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-          />
-        </div>
-
+      <form className="space-y-4" onSubmit={(e) => void onReset(e)} noValidate>
         <PasswordRow
           id="reset-password"
           label="New password"
@@ -77,7 +130,6 @@ export default function ForgotPasswordForm() {
           onToggle={() => setShowPassword((v) => !v)}
           autoComplete="new-password"
         />
-
         <PasswordRow
           id="reset-confirm-password"
           label="Repeat new password"
@@ -87,17 +139,13 @@ export default function ForgotPasswordForm() {
           onToggle={() => setShowConfirm((v) => !v)}
           autoComplete="new-password"
         />
-
         {error ? <p className={errorClass}>{error}</p> : null}
-
         <button type="submit" className={primaryBtnClass} disabled={submitting}>
           {submitting ? 'Saving…' : 'Update password'}
         </button>
-
         <p className="text-center text-sm text-muted">
-          Remembered it?{' '}
-          <Link to="/login" className="font-semibold text-brand hover:underline">
-            Log in
+          <Link to="/forgot-password" className="font-semibold text-brand hover:underline">
+            Request a new link
           </Link>
         </p>
       </form>

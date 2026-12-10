@@ -203,7 +203,7 @@ export default function StudentProfilePage() {
           </div>
         ) : null}
 
-        <section className="rounded-3xl border border-[#c7d7f5]/70 bg-white/90 p-5 shadow-sm sm:p-8">
+        <section className="p-5 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 flex-1 gap-4 sm:gap-5">
               <AvatarUpload

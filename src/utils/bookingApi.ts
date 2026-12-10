@@ -8,30 +8,20 @@ import type {
 const API_TOKEN_KEY = 'englishifu_api_token_v1'
 
 export function getApiToken(): string | null {
-  try {
-    const token = localStorage.getItem(API_TOKEN_KEY)
-    // Fat JWTs (old payload with avatar data URLs) caused HTTP 431.
-    if (token && token.length > 2500) {
-      localStorage.removeItem(API_TOKEN_KEY)
-      return null
-    }
-    return token
-  } catch {
-    return null
-  }
+  clearApiToken()
+  return null
 }
 
-export function setApiToken(token: string | null) {
-  try {
-    if (!token) localStorage.removeItem(API_TOKEN_KEY)
-    else localStorage.setItem(API_TOKEN_KEY, token)
-  } catch {
-    /* ignore */
-  }
+export function setApiToken(_token: string | null) {
+  clearApiToken()
 }
 
 export function clearApiToken() {
-  setApiToken(null)
+  try {
+    localStorage.removeItem(API_TOKEN_KEY)
+  } catch {
+    /* ignore */
+  }
 }
 
 async function parseError(res: Response): Promise<string> {
@@ -48,42 +38,14 @@ async function parseError(res: Response): Promise<string> {
 }
 
 export async function syncApiSession(
-  user: PublicUser,
+  _user: PublicUser,
 ): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
-  try {
-    const res = await fetch('/api/auth/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({
-        id: user.id,
-        role: user.role,
-        handle: user.handle,
-        fullName: user.fullName,
-        email: user.email,
-      }),
-    })
-    if (!res.ok) {
-      clearApiToken()
-      return { ok: false, error: await parseError(res) }
-    }
-    const data = (await res.json()) as { token: string }
-    setApiToken(data.token)
-    return { ok: true, token: data.token }
-  } catch {
-    clearApiToken()
-    return {
-      ok: false,
-      error: 'Could not reach booking API. Deploy with Postgres or use vercel dev.',
-    }
-  }
+  clearApiToken()
+  return { ok: true, token: '' }
 }
 
 function authHeaders(): HeadersInit {
-  const token = getApiToken()
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' }
+  return { 'Content-Type': 'application/json' }
 }
 
 const cred: RequestCredentials = 'include'

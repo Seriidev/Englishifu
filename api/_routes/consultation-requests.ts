@@ -1,11 +1,14 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { applyCors } from '../_lib/auth.js'
 import { dbUnavailableResponse, isDbConfigured, sql } from '../_lib/db.js'
+import { rejectIfLimited } from '../_lib/rateLimit.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCors(res)
   if (req.method === 'OPTIONS') return res.status(204).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+
+  if (await rejectIfLimited(req, res, 'consultation', 5, 60 * 60 * 1000)) return
 
   if (!isDbConfigured()) {
     return res.status(503).json(dbUnavailableResponse())

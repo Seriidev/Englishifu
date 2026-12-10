@@ -12,6 +12,11 @@ import {
   questionsForItem,
 } from './getRandomListeningSession'
 import type { SectionScore } from '../../scoring/overallScoring'
+import {
+  buildAccuracyAreas,
+  type QuestionOutcome,
+  type StepRecord,
+} from '../../scoring/testInsights'
 import TestShell from '../toefl/TestShell'
 import { useAuth } from '../../auth/AuthContext'
 import { recordAccuracyAttempt } from '../../utils/studyProgressStats'
@@ -48,6 +53,7 @@ export default function ListeningSection({
   const [timerRunning, setTimerRunning] = useState(false)
   const correctRef = useRef(0)
   const totalRef = useRef(0)
+  const recordsRef = useRef<StepRecord[]>([])
 
   const steps = useMemo<SessionStep[]>(() => {
     if (!session) return []
@@ -90,6 +96,7 @@ export default function ListeningSection({
     setStepIndex(0)
     setCorrectCount(0)
     setAnsweredCount(0)
+    recordsRef.current = []
     setTimerRunning(true)
     setStage('running')
   }
@@ -100,7 +107,10 @@ export default function ListeningSection({
       recordAccuracyAttempt(user?.id ?? null, correct, total)
       const score = toScore(correct, total)
       if (onComplete) {
-        onComplete(score)
+        onComplete({
+          ...score,
+          details: { areas: buildAccuracyAreas('listening', recordsRef.current) },
+        })
         return
       }
       setStage('results')
@@ -112,7 +122,8 @@ export default function ListeningSection({
     finish(correctRef.current, totalRef.current)
   }, [finish])
 
-  const handleStepContinue = (correct: number, total: number) => {
+  const handleStepContinue = (correct: number, total: number, outcomes?: QuestionOutcome[]) => {
+    if (current) recordsRef.current.push({ task: current.kind, correct, total, outcomes })
     const nextCorrect = correctCount + correct
     const nextAnswered = answeredCount + total
     setCorrectCount(nextCorrect)

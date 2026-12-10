@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { RotateCcw } from 'lucide-react'
 import SearchField from '../../shared/SearchField'
-import LibraryFilterMenu from '../library/LibraryFilterMenu'
+import LibraryFilterMenu, { FilterScrollRow } from '../library/LibraryFilterMenu'
 import {
   SPEAKING_LEVELS,
   SPEAKING_TOPICS,
@@ -34,14 +34,15 @@ export default function SessionFiltersBar() {
 
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
         <SearchField
-          wrapperClassName="min-w-[180px] flex-1 sm:max-w-xs"
+          wrapperClassName="w-full lg:max-w-xs lg:min-w-[180px] lg:flex-1"
           placeholder="Search sessions..."
           value={params.get('q') ?? ''}
           onChange={(e) => setKey('q', e.target.value)}
         />
 
+        <FilterScrollRow>
         <LibraryFilterMenu
           label="All topics"
           value={params.get('topic') ?? ''}
@@ -90,6 +91,7 @@ export default function SessionFiltersBar() {
           ]}
           onChange={(value) => setKey('availability', value)}
         />
+        </FilterScrollRow>
       </div>
 
       <button

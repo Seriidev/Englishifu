@@ -7,6 +7,7 @@ import {
 } from '../../scoring/overallScoring'
 import { downloadResultsPDF } from '../../utils/pdfExport'
 import { returnToFromState } from '../../utils/sectionReturn'
+import { AiCoachPanel, SectionBreakdown, WeakAreasPanel } from './ResultsInsights'
 
 const SECTION_KEYS = ['reading', 'listening', 'speaking', 'writing'] as const
 
@@ -104,6 +105,14 @@ export default function ResultsScreen() {
             )
           })}
         </div>
+
+        {(result.aiReport || SECTION_KEYS.some((key) => result[key].details)) && (
+          <div className="mt-8 space-y-6">
+            {result.aiReport && <AiCoachPanel report={result.aiReport} />}
+            <WeakAreasPanel result={result} />
+            <SectionBreakdown result={result} />
+          </div>
+        )}
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <button

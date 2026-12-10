@@ -34,17 +34,22 @@ export default function TestWeaknessCard({ analysis }: TestWeaknessCardProps) {
                     Band {spot.band.toFixed(1)}
                   </p>
                 </div>
+                <p className="mt-1 text-xs font-semibold text-rose-500">{spot.behind}</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-500">
                   {spot.points.map((point) => (
                     <li key={point}>{point}</li>
                   ))}
                 </ul>
+                <p className="mt-3 mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-950 dark:bg-amber-400/15 dark:text-amber-100">
+                  <span className="font-semibold">Your work: </span>
+                  {spot.work}
+                </p>
                 <Link
                   to={spot.practicePath}
                   state={STUDY_RETURN_STATE}
-                  className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline"
+                  className="mt-auto inline-flex items-center justify-center rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-400"
                 >
-                  Practice this section
+                  Practice only this gap
                 </Link>
               </article>
             ))}

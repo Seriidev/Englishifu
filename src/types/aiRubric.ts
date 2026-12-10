@@ -3,6 +3,12 @@
  * Server handlers in /api return the same JSON.
  */
 
+export interface WritingCoachNote {
+  focus: string
+  quote: string
+  advice: string
+}
+
 export interface WritingRubricScore {
   grammar: number
   vocabulary: number
@@ -12,6 +18,7 @@ export interface WritingRubricScore {
   feedback: string
   strengths: string[]
   improvements: string[]
+  coaching: WritingCoachNote[]
 }
 
 export interface SpeakingRubricScore {

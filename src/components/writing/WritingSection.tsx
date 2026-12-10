@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useLanguage } from '../../i18n/LanguageContext'
 import toeflWritingJson from '../../data/toefl-writing.json'
 import type {
   ToeflWritingBank,
@@ -18,6 +19,7 @@ import {
 } from '../../scoring/writingScoring'
 import type { WritingRubricScore } from '../../types/aiRubric'
 import type { SectionScore } from '../../scoring/overallScoring'
+import { averageRubric, type RubricArea, type SectionDetails } from '../../scoring/testInsights'
 import TestShell from '../toefl/TestShell'
 import BuildSentence from './BuildSentence'
 import WriteEmail from './WriteEmail'
@@ -46,6 +48,45 @@ interface Props {
   onComplete?: (score: SectionScore) => void
 }
 
+function writingDetails(results: readonly TaskResult[]): SectionDetails {
+  const sentences = results.filter((result) => result.sentenceCorrect !== undefined)
+  const scored = results.filter((result) => result.ai)
+  const rubric = [
+    averageRubric('writing.grammar', 'Grammar', scored.map((r) => r.ai!.grammar)),
+    averageRubric('writing.vocabulary', 'Vocabulary', scored.map((r) => r.ai!.vocabulary)),
+    averageRubric('writing.organization', 'Organization', scored.map((r) => r.ai!.organization)),
+    averageRubric('writing.task', 'Task completion', scored.map((r) => r.ai!.taskAchievement)),
+  ].filter((area): area is RubricArea => area !== null)
+
+  return {
+    areas: sentences.length
+      ? [
+          {
+            id: 'writing.build_sentence',
+            label: 'Build a Sentence (word order)',
+            correct: sentences.filter((result) => result.sentenceCorrect).length,
+            total: sentences.length,
+          },
+        ]
+      : [],
+    rubric,
+    feedback: scored.map((result) => `${result.label}: ${result.ai!.feedback}`),
+    improvements: [
+      ...new Set(
+        scored.flatMap((result) => [
+          ...(result.ai!.coaching ?? []).map((note) =>
+            note.quote ? `${note.focus}: “${note.quote}” — ${note.advice}` : `${note.focus}: ${note.advice}`,
+          ),
+          ...(result.ai!.improvements ?? []),
+        ]),
+      ),
+    ].slice(0, 6),
+    note: results.some((result) => result.usedHeuristic)
+      ? 'Some essays were empty or scored by length only because AI scoring was unavailable.'
+      : undefined,
+  }
+}
+
 function emailPrompt(item: WriteAnEmailItem): string {
   return [
     item.scenario,
@@ -65,6 +106,7 @@ function discussionPrompt(item: WriteForAcademicDiscussionItem): string {
 }
 
 export default function WritingSection({ onExit, onComplete }: Props) {
+  const { lang } = useLanguage()
   const [stage, setStage] = useState<Stage>('intro')
   const [session, setSession] = useState<WritingSession | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
@@ -94,7 +136,7 @@ export default function WritingSection({ onExit, onComplete }: Props) {
   const finishWithResults = (next: TaskResult[]) => {
     const band = aggregateWritingBand(next.map((result) => result.score))
     if (onComplete) {
-      onComplete({ rawScore: band.rawScore, bandScore: band.bandScore })
+      onComplete({ rawScore: band.rawScore, bandScore: band.bandScore, details: writingDetails(next) })
       return
     }
     setTaskResults(next)
@@ -149,6 +191,7 @@ export default function WritingSection({ onExit, onComplete }: Props) {
         currentStep.kind === 'write_an_email' ? 'write-email' : 'academic-discussion',
         prompt,
         text,
+        lang,
       )
       advance({
         taskId: currentStep.id,
@@ -284,6 +327,22 @@ export default function WritingSection({ onExit, onComplete }: Props) {
                 ))}
               </div>
               <p className="mt-4 text-sm leading-relaxed text-ink">{result.ai!.feedback}</p>
+              {(result.ai!.coaching ?? []).length > 0 && (
+                <div className="mt-4 space-y-3">
+                  <h4 className="text-sm font-bold text-ink">What to work on</h4>
+                  {result.ai!.coaching.map((note, index) => (
+                    <div key={index} className="rounded-2xl bg-indigo-50/70 px-4 py-3">
+                      <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">
+                        {note.focus}
+                      </p>
+                      {note.quote && (
+                        <p className="mt-1 text-sm italic text-slate-600">“{note.quote}”</p>
+                      )}
+                      <p className="mt-1 text-sm leading-relaxed text-ink">{note.advice}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
 

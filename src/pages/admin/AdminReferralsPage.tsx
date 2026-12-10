@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchAdminReferrals } from '../../utils/adminPanelApi'
 import { StatusBadge } from '../../components/shared/StatusBadge'
+import AppSelect from '../../components/shared/AppSelect'
 
 export default function AdminReferralsPage() {
   const [status, setStatus] = useState('all')
@@ -37,15 +38,16 @@ export default function AdminReferralsPage() {
         <Stat label="Pending" value={stats.pending} />
       </div>
       <div className="mt-4">
-        <select
+        <AppSelect
           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="all">All</option>
-          <option value="pending">Pending</option>
-          <option value="completed">Completed</option>
-        </select>
+          onChange={setStatus}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'pending', label: 'Pending' },
+            { value: 'completed', label: 'Completed' },
+          ]}
+        />
       </div>
       <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
         <table className="min-w-full text-left text-sm">

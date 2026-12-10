@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import {
   fetchPendingTutors,
   type PendingTutorRow,
 } from '../../utils/adminApi'
 import TutorApplicationCard from '../../components/admin/TutorApplicationCard'
 import { adminPageTitle } from './adminUi'
+import AppSelect from '../../components/shared/AppSelect'
 
 type StatusFilter = 'pending' | 'rejected' | 'all'
 
@@ -33,10 +34,6 @@ export default function AdminPendingTutorsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter])
 
-  const onFilter = (e: FormEvent<HTMLSelectElement>) => {
-    setFilter((e.currentTarget.value || 'pending') as StatusFilter)
-  }
-
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -47,15 +44,16 @@ export default function AdminPendingTutorsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <select
+          <AppSelect
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
             value={filter}
-            onChange={(e) => void onFilter(e)}
-          >
-            <option value="pending">Pending</option>
-            <option value="rejected">Rejected recently</option>
-            <option value="all">All tutors</option>
-          </select>
+            onChange={(next) => setFilter(next as StatusFilter)}
+            options={[
+              { value: 'pending', label: 'Pending' },
+              { value: 'rejected', label: 'Rejected recently' },
+              { value: 'all', label: 'All tutors' },
+            ]}
+          />
           <button
             type="button"
             onClick={() => void load()}

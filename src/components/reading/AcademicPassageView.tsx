@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import type { AcademicPassage, DailyLifeQuestion } from './types'
 import { useLanguage } from '../../i18n/LanguageContext'
+import type { QuestionOutcome } from '../../scoring/testInsights'
 
 interface AcademicPassageViewProps {
   passage: AcademicPassage
-  onContinue: (correct: number, total: number) => void
+  onContinue: (correct: number, total: number, outcomes: QuestionOutcome[]) => void
 }
 
 export default function AcademicPassageView({
@@ -115,7 +116,16 @@ export default function AcademicPassageView({
         <button
           type="button"
           disabled={!allAnswered}
-          onClick={() => onContinue(correctCount, passage.questions.length)}
+          onClick={() =>
+            onContinue(
+              correctCount,
+              passage.questions.length,
+              passage.questions.map((question) => ({
+                prompt: question.prompt,
+                correct: selected[question.id] === question.correct_option_id,
+              })),
+            )
+          }
           className="w-full rounded-xl bg-indigo-500 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {allAnswered ? 'Continue' : t('toefl.submitContinue')}

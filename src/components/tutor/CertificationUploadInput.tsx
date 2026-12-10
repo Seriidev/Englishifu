@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { GraduationCap, Paperclip, Plus, X } from 'lucide-react'
 import type { TutorCertification } from '../../types/user'
 import { uploadCertificateImage } from '../../utils/uploadCertificateImage'
+import AppSelect from '../shared/AppSelect'
 
 const CERT_OPTIONS = [
   'TOEFL',
@@ -161,23 +162,20 @@ export default function CertificationUploadInput({
     return (
       <div className="space-y-3">
         {certChips}
-        <select
+        <AppSelect
           value={selectedType}
-          onChange={(e) => {
-            const next = e.target.value as CertOption | ''
-            setSelectedType(next)
+          onChange={(next) => {
+            setSelectedType(next as CertOption | '')
             if (next !== 'Diploma') setUniName('')
             setError(null)
           }}
-          aria-label="Subject"
-          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
-        >
-          {CERT_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt === 'TOEFL' ? 'TOEFL Preparation' : opt}
-            </option>
-          ))}
-        </select>
+          ariaLabel="Subject"
+          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none"
+          options={CERT_OPTIONS.map((opt) => ({
+            value: opt,
+            label: opt === 'TOEFL' ? 'TOEFL Preparation' : opt,
+          }))}
+        />
         {isDiploma ? (
           <input
             value={uniName}
@@ -223,24 +221,18 @@ export default function CertificationUploadInput({
       {certChips}
 
       <div className="flex flex-col gap-2 rounded-2xl border border-gray-200 bg-gray-50/80 p-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <select
+        <AppSelect
           value={selectedType}
-          onChange={(e) => {
-            const next = e.target.value as CertOption | ''
-            setSelectedType(next)
+          onChange={(next) => {
+            setSelectedType(next as CertOption | '')
             if (next !== 'Diploma') setUniName('')
             setError(null)
           }}
-          aria-label="Certification type"
-          className="min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-1 py-1.5 text-sm text-ink outline-none focus:border-brand/30 sm:min-w-[140px]"
-        >
-          <option value="">Select certification…</option>
-          {CERT_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
+          ariaLabel="Certification type"
+          placeholder="Select certification…"
+          className="min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-1 py-1.5 text-sm text-ink outline-none sm:min-w-[140px]"
+          options={CERT_OPTIONS.map((opt) => ({ value: opt, label: opt }))}
+        />
 
         {isDiploma ? (
           <input

@@ -4,6 +4,7 @@ import {
   patchSpeakingClubRequestStatus,
 } from '../../utils/adminPanelApi'
 import { AdminMessageLink, AdminUserId } from './AdminUserId'
+import AppSelect from '../../components/shared/AppSelect'
 
 export default function AdminSpeakingClubPage() {
   const [sessions, setSessions] = useState<Array<Record<string, unknown>>>([])
@@ -81,20 +82,18 @@ export default function AdminSpeakingClubPage() {
                     ) : null}
                   </div>
                 </div>
-                <select
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                <AppSelect
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   value={String(row.status || 'new')}
-                  onChange={(e) => {
-                    void patchSpeakingClubRequestStatus(
-                      Number(row.id),
-                      e.target.value,
-                    ).then(load)
+                  onChange={(next) => {
+                    void patchSpeakingClubRequestStatus(Number(row.id), next).then(load)
                   }}
-                >
-                  <option value="new">new</option>
-                  <option value="contacted">contacted</option>
-                  <option value="closed">closed</option>
-                </select>
+                  options={[
+                    { value: 'new', label: 'new' },
+                    { value: 'contacted', label: 'contacted' },
+                    { value: 'closed', label: 'closed' },
+                  ]}
+                />
               </div>
             </article>
           ))}

@@ -24,11 +24,12 @@ export async function scoreWritingWithAI(
   taskType: WritingAiTaskType | string,
   prompt: string,
   studentResponse: string,
+  language?: string,
 ): Promise<WritingRubricScore> {
   const response = await fetch('/api/score-writing', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ taskType, prompt, studentResponse }),
+    body: JSON.stringify({ taskType, prompt, studentResponse, language }),
   })
   if (!response.ok) {
     const detail = await response.text().catch(() => '')

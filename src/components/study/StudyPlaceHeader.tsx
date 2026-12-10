@@ -63,7 +63,7 @@ export default function StudyPlaceHeader({
       await exchangeXpForBoost()
       close()
     } catch (err) {
-      setExchangeError(err instanceof Error ? err.message : 'Could not exchange XP')
+      setExchangeError(err instanceof Error ? err.message : 'Could not exchange Stars')
     } finally {
       setExchanging(false)
     }
@@ -90,7 +90,7 @@ export default function StudyPlaceHeader({
             setGuide((current) => (current === 'xp' ? null : 'xp'))
           }}
           className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-sm font-bold text-slate-900 transition hover:bg-slate-100 dark:hover:bg-white/10"
-          aria-label={`${xp} XP`}
+          aria-label={`${xp} Stars`}
         >
           <Star className="h-4 w-4 fill-amber-300 text-amber-300" aria-hidden />
           <span key={xp}>{xp}</span>
@@ -115,7 +115,7 @@ export default function StudyPlaceHeader({
       {guide === 'boost' ? (
         <ProgressGuide
           title="Boosts"
-          intro="Boosts mark how far you have come on the platform. Collect them to unlock the next step."
+          hint="Boosts mark how far you have come on the platform. Collect them to unlock the next step."
           onClose={close}
           rows={[
             {
@@ -159,8 +159,8 @@ export default function StudyPlaceHeader({
 
       {guide === 'xp' ? (
         <ProgressGuide
-          title="XP"
-          intro="XP grows when you keep showing up. A Boost takes real study, not one quick visit."
+          title="Stars"
+          hint="Stars grow when you keep showing up. A Boost takes real study, not one quick visit."
           onClose={close}
           rows={[
             {
@@ -168,42 +168,42 @@ export default function StudyPlaceHeader({
               title: 'Reading a book',
               badge: 'Added',
               tone: 'added',
-              text: `${XP_REWARDS.readBook} XP for each library book you open. Once per book.`,
+              text: `${XP_REWARDS.readBook} Stars for each library book you open. Once per book.`,
             },
             {
               icon: Video,
               title: 'Online lesson',
               badge: 'Added',
               tone: 'added',
-              text: `${XP_REWARDS.onlineLesson} XP for every completed online lesson.`,
+              text: `${XP_REWARDS.onlineLesson} Stars for every completed online lesson.`,
             },
             {
               icon: UserPlus,
               title: 'Referral',
               badge: 'Added',
               tone: 'added',
-              text: `${XP_REWARDS.referral} XP when a friend you invited finishes their first lesson.`,
+              text: `${XP_REWARDS.referral} Stars when a friend you invited finishes their first lesson.`,
             },
             {
               icon: CalendarDays,
               title: 'Daily visit',
               badge: 'Added',
               tone: 'added',
-              text: `${XP_REWARDS.dailyLoginBonus} XP the first time you open Study Place each day.`,
+              text: `${XP_REWARDS.dailyLoginBonus} Stars the first time you open Study Place each day.`,
             },
             {
               icon: Users,
               title: 'Speaking club',
               badge: 'Added',
               tone: 'added',
-              text: `${XP_REWARDS.speakingClub} XP the first time you join a speaking club session.`,
+              text: `${XP_REWARDS.speakingClub} Stars the first time you join a speaking club session.`,
             },
             {
               icon: Repeat,
               title: 'Exchange',
               badge: 'Deducted',
               tone: 'deducted',
-              text: `${XP_REWARDS.xpForOneBoost} XP converts into 1 Boost.`,
+              text: `${XP_REWARDS.xpForOneBoost} Stars convert into 1 Boost.`,
             },
           ]}
           extra={
@@ -220,7 +220,7 @@ export default function StudyPlaceHeader({
                 >
                   {exchanging
                     ? 'Exchanging…'
-                    : `Exchange ${XP_REWARDS.xpForOneBoost} XP`}
+                    : `Exchange ${XP_REWARDS.xpForOneBoost} Stars`}
                 </button>
               </div>
             ) : null

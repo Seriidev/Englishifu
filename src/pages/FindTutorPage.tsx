@@ -168,7 +168,7 @@ export default function FindTutorPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="flex flex-col gap-3">
           {pageItems.map((tutor) => (
             <TutorCard
               key={tutor.id}

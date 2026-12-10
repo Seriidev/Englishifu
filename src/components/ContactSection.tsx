@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { submitConsultation } from '../utils/adminPanelApi'
 import { useLanguage } from '../i18n/LanguageContext'
+import AppSelect from './shared/AppSelect'
 
 type Goal = '' | 'TOEFL Preparation' | 'Speaking' | 'IELTS' | 'General English'
 
@@ -127,6 +128,11 @@ export default function ContactSection() {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!form.goal) {
+      setSubmitState('error')
+      setSubmitError('Choose a goal')
+      return
+    }
     setSubmitState('sending')
     setSubmitError(null)
     try {
@@ -345,24 +351,16 @@ export default function ContactSection() {
                   >
                     {t('contact.goal')}
                   </label>
-                  <select
+                  <AppSelect
                     id="consult-goal"
-                    required
                     value={form.goal}
-                    onChange={(e) =>
-                      setForm({ ...form, goal: e.target.value as Goal })
+                    placeholder="Select your goal"
+                    onChange={(next) =>
+                      setForm({ ...form, goal: next as Goal })
                     }
-                    className={`${inputClass} appearance-none`}
-                  >
-                    <option value="" disabled>
-                      Select your goal
-                    </option>
-                    {goals.map((goal) => (
-                      <option key={goal} value={goal}>
-                        {goal}
-                      </option>
-                    ))}
-                  </select>
+                    className={inputClass}
+                    options={goals.map((goal) => ({ value: goal, label: goal }))}
+                  />
                 </div>
 
                 <div>

@@ -116,6 +116,12 @@ export default function LoginForm() {
           </div>
         </div>
 
+        {search.get('verified') === '1' && !error ? (
+          <p className="text-sm font-medium text-emerald-600">
+            Email confirmed. Log in with your password.
+          </p>
+        ) : null}
+
         {search.get('reset') === '1' && !error ? (
           <p className="text-sm font-medium text-emerald-600">
             Password updated. Log in with your new password.

@@ -79,7 +79,7 @@ export default function LibraryBookCard({
 
       <div className="mt-3 space-y-1 px-0.5">
         {rating > 0 ? (
-          <p className="flex items-center gap-1.5 text-[12px] text-slate-600 dark:text-slate-300">
+          <p className="flex min-w-0 items-center gap-1 text-[11px] text-slate-600 sm:gap-1.5 sm:text-[12px] dark:text-slate-300">
             <HiStar className="h-3.5 w-3.5 shrink-0 text-[#F97316]" aria-hidden />
             <span className="font-medium text-slate-800 dark:text-slate-100">
               {rating.toFixed(1)}
@@ -87,7 +87,7 @@ export default function LibraryBookCard({
             <span className="text-slate-400" aria-hidden>
               •
             </span>
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="truncate text-slate-500 dark:text-slate-400">
               {readersLabel}
             </span>
           </p>
@@ -110,13 +110,13 @@ export default function LibraryBookCard({
         </button>
 
         <h3
-          className="line-clamp-2 text-[17px] font-bold leading-snug text-slate-900 dark:text-white"
+          className="line-clamp-2 text-[15px] font-bold leading-snug text-slate-900 sm:text-[17px] dark:text-white"
           title={item.title}
         >
           {truncateTitle(item.title)}
         </h3>
 
-        <p className="text-[13px] text-slate-500 dark:text-slate-400">
+        <p className="truncate text-[13px] text-slate-500 dark:text-slate-400">
           {item.author}
         </p>
       </div>

@@ -5,6 +5,7 @@ import {
   geminiWritingApiKey,
   uniqueGeminiKeys,
 } from '../_lib/gemini.js'
+import { rejectIfLimited } from '../_lib/rateLimit.js'
 
 export type WritingTaskTypeAi =
   | 'build-sentence'
@@ -15,6 +16,35 @@ interface ScoreWritingRequest {
   taskType: WritingTaskTypeAi
   prompt: string
   studentResponse: string
+  language?: string
+}
+
+const COACH_LANGUAGES: Record<string, string> = {
+  en: 'English',
+  ru: 'Russian',
+  tm: 'Turkmen',
+}
+
+function coachNotes(raw: unknown): WritingCoachNote[] {
+  if (!Array.isArray(raw)) return []
+  const notes: WritingCoachNote[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const note = item as Record<string, unknown>
+    const focus = typeof note.focus === 'string' ? note.focus.trim().slice(0, 40) : ''
+    const quote = typeof note.quote === 'string' ? note.quote.trim().slice(0, 160) : ''
+    const advice = typeof note.advice === 'string' ? note.advice.trim().slice(0, 400) : ''
+    if (!focus || !advice) continue
+    notes.push({ focus, quote, advice })
+    if (notes.length === 4) break
+  }
+  return notes
+}
+
+export interface WritingCoachNote {
+  focus: string
+  quote: string
+  advice: string
 }
 
 export interface WritingRubricScore {
@@ -26,6 +56,7 @@ export interface WritingRubricScore {
   feedback: string
   strengths: string[]
   improvements: string[]
+  coaching: WritingCoachNote[]
 }
 
 function clamp01to5(n: unknown): number {
@@ -58,6 +89,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
+  if (await rejectIfLimited(req, res, 'score-writing', 15, 10 * 60 * 1000)) return
+
   const apiKeys = uniqueGeminiKeys(
     geminiWritingApiKey(),
     geminiSpeakingApiKey(),
@@ -68,12 +101,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const body = req.body as ScoreWritingRequest
   const { taskType, prompt, studentResponse } = body ?? {}
+  const language =
+    COACH_LANGUAGES[typeof body?.language === 'string' ? body.language : ''] ?? 'English'
 
   if (!studentResponse?.trim()) {
     return res.status(400).json({ error: 'No response provided' })
   }
 
-  const systemPrompt = `You are an expert TOEFL iBT Writing rater following official ETS scoring rubrics.
+  const systemPrompt = `You are an expert TOEFL iBT Writing rater and coach.
 Score the student's response on 4 dimensions, each 0-5:
 - Grammar & Mechanics: correctness of grammar, syntax, punctuation
 - Vocabulary & Word Choice: range and precision of vocabulary
@@ -83,6 +118,18 @@ Score the student's response on 4 dimensions, each 0-5:
 Be a strict but fair rater. Do not inflate scores. Average independent-level writing is 3.0, not 4.5.
 Task type: ${taskType ?? 'unknown'}
 Task prompt: ${prompt ?? ''}
+
+Then coach the actual text, not a generic essay:
+- feedback: 2 sentences on the single skill to work on first.
+- strengths: up to 3 things this response already does.
+- improvements: 3 short practice actions for this week.
+- coaching: 3 or 4 notes, most important first. Each note has:
+  - focus: a short label such as Purpose, Weak phrasing, Support, Tone, or Grammar.
+  - quote: a short phrase copied from the student's own text. Use an empty string only if there is nothing to quote.
+  - advice: what is weak and one stronger way to say it, or what to practice.
+Always include a Purpose note: for an email, whether the reason and the request are clear; for a discussion, whether the opinion and why they hold it are clear.
+Always include a Weak phrasing note when a sentence is vague, empty, or too simple, and quote that sentence.
+Write feedback, strengths, improvements, focus, and advice in ${language}. Keep quotes in the student's original words.
 
 Respond ONLY with valid JSON matching this exact schema, no other text.`
 
@@ -101,6 +148,18 @@ Respond ONLY with valid JSON matching this exact schema, no other text.`
           feedback: { type: 'STRING' },
           strengths: { type: 'ARRAY', items: { type: 'STRING' } },
           improvements: { type: 'ARRAY', items: { type: 'STRING' } },
+          coaching: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                focus: { type: 'STRING' },
+                quote: { type: 'STRING' },
+                advice: { type: 'STRING' },
+              },
+              required: ['focus', 'quote', 'advice'],
+            },
+          },
         },
         required: [
           'grammar',
@@ -110,6 +169,7 @@ Respond ONLY with valid JSON matching this exact schema, no other text.`
           'feedback',
           'strengths',
           'improvements',
+          'coaching',
         ],
       },
     })
@@ -134,6 +194,7 @@ Respond ONLY with valid JSON matching this exact schema, no other text.`
       improvements: Array.isArray(parsed.improvements)
         ? parsed.improvements.map(String).slice(0, 3)
         : [],
+      coaching: coachNotes(parsed.coaching),
     }
 
     return res.status(200).json(result)

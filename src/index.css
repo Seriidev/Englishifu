@@ -50,6 +50,47 @@ input[type='number'] {
   appearance: textfield;
 }
 
+/* Thin scrollbar, no arrow buttons. Track stays the page color. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.85) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button:single-button,
+*::-webkit-scrollbar-button:vertical:start:decrement,
+*::-webkit-scrollbar-button:vertical:end:increment,
+*::-webkit-scrollbar-button:horizontal:start:decrement,
+*::-webkit-scrollbar-button:horizontal:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgb(148 163 184 / 0.85);
+  border-radius: 999px;
+}
+
+.study-place.dark,
+.study-place.dark * {
+  scrollbar-color: rgb(148 163 184 / 0.55) transparent;
+}
+
+.study-place.dark *::-webkit-scrollbar-thumb {
+  background: rgb(148 163 184 / 0.55);
+}
+
 /* Soft cool mist — bluish / lavender tints like light SaaS heroes */
 .landing-shell {
   background-color: #f4f7fc;

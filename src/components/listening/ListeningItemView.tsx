@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ListeningItem } from '../../types/listening'
 import { playPromptAudio, cancelPromptAudio } from '../../speaking/hooks/playPromptAudio'
+import { playScript, scriptFromLabeledText, type ScriptTurn } from './speechEngine'
+import { NARRATOR_INTROS, type VoiceRole } from './voices'
 import ListeningIndicator from '../shared/ListeningIndicator'
 import PromptImage from '../shared/PromptImage'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -17,6 +19,27 @@ export type ListeningAnswerPayload =
   | { type: 'fill-in-blank'; blanks: string[] }
   | { type: 'multiple-choice'; optionIndex: number }
   | { type: 'map-matching'; mapping: Record<string, string> }
+
+/** Voice for practice text without "Woman:/Man:" labels. */
+const FALLBACK_ROLE: Record<ListeningItem['contentType'], VoiceRole> = {
+  lecture: 'male_adult',
+  conversation: 'female_adult',
+  announcement: 'female_adult',
+}
+
+const NARRATOR_INTRO: Partial<Record<ListeningItem['taskType'], string>> = {
+  'listen-to-conversation': NARRATOR_INTROS.conversation,
+  'listen-to-announcement': NARRATOR_INTROS.announcement,
+  'listen-to-academic-talk': NARRATOR_INTROS.academicTalkNoCourse,
+}
+
+function scriptForItem(
+  item: Pick<ListeningItem, 'speakText' | 'contentType' | 'taskType'>,
+): ScriptTurn[] {
+  const turns = scriptFromLabeledText(item.speakText, FALLBACK_ROLE[item.contentType])
+  const intro = NARRATOR_INTROS.enabled ? NARRATOR_INTRO[item.taskType] : undefined
+  return intro ? [{ text: intro, role: 'narrator', slot: '__narrator' }, ...turns] : turns
+}
 
 export default function ListeningItemView({
   item,
@@ -36,9 +59,21 @@ export default function ListeningItemView({
     }
     setPhase('playing')
     let cancelled = false
+    const controller = new AbortController()
     const run = async () => {
       try {
-        await playPromptAudio(item.audioUrl, item.speakText)
+        if (item.audioUrl && !item.audioUrl.startsWith('tts:')) {
+          await playPromptAudio(item.audioUrl, item.speakText)
+        } else {
+          await playScript(
+            scriptForItem({
+              speakText: item.speakText,
+              contentType: item.contentType,
+              taskType: item.taskType,
+            }),
+            controller.signal,
+          )
+        }
       } catch {
         /* continue */
       }
@@ -47,9 +82,10 @@ export default function ListeningItemView({
     void run()
     return () => {
       cancelled = true
+      controller.abort()
       cancelPromptAudio()
     }
-  }, [item.id, item.audioUrl, item.speakText, playAudio])
+  }, [item.id, item.audioUrl, item.speakText, item.contentType, item.taskType, playAudio])
 
   return (
     <div className="flex h-full flex-col rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">

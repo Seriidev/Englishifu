@@ -1,8 +1,12 @@
+import type { AiTestReport, SectionDetails } from './testInsights'
+
 export type FullTestSection = 'reading' | 'listening' | 'speaking' | 'writing'
 
 export interface SectionScore {
   rawScore: number
   bandScore: number
+  /** Per-skill breakdown (absent in results saved before it existed). */
+  details?: SectionDetails
 }
 
 export interface FullTestResult {
@@ -14,6 +18,8 @@ export interface FullTestResult {
   cefr: string
   completedAt: string
   testDurationMinutes: number
+  /** AI coach summary of weak areas; absent when the AI call failed. */
+  aiReport?: AiTestReport
 }
 
 export const FULL_TEST_ORDER: FullTestSection[] = [

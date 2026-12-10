@@ -2,13 +2,11 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import bcrypt from 'bcryptjs'
 import {
   applyCors,
-  authUserFromRow,
   clearSessionCookie,
   fetchAppUserByHandle,
   fetchAppUserById,
   issueSession,
   readUserIdFromRequest,
-  signToken,
 } from '../../_lib/auth.js'
 import { persistIfDataUrl } from '../../_lib/saveMedia.js'
 import { dbUnavailableResponse, isDbConfigured, sql } from '../../_lib/db.js'
@@ -86,9 +84,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!row || row.is_suspended) {
         return res.status(401).json({ error: 'Unauthorized' })
       }
-      const user = rowToPublicUser(row)
-      const token = signToken(authUserFromRow(row))
-      return res.status(200).json({ user, token })
+      return res.status(200).json({ user: rowToPublicUser(row) })
     } catch (err) {
       console.error('GET auth/me:', err)
       return res.status(500).json({ error: 'Failed to load session' })
@@ -157,6 +153,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await sql`
         UPDATE app_users SET
           password_hash = ${passwordHash},
+          password_changed_at = NOW(),
           updated_at = NOW()
         WHERE id = ${userId}
       `
@@ -173,8 +170,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         typeof body.completedAt === 'string'
           ? body.completedAt
           : new Date().toISOString()
-      if (!cefrLevel) {
-        return res.status(400).json({ error: 'cefrLevel is required' })
+      const allowedLevels = new Set(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])
+      if (!allowedLevels.has(cefrLevel)) {
+        return res.status(400).json({ error: 'Invalid level' })
       }
       await sql`
         UPDATE app_users SET

@@ -5,6 +5,7 @@ import {
   sendAdminMessage,
   type AdminSentMessage,
 } from '../../utils/adminPanelApi'
+import AppSelect from '../../components/shared/AppSelect'
 
 interface LocationState {
   userIds?: string[]
@@ -110,18 +111,17 @@ export default function AdminSendMessagePage() {
         >
           <label className="block text-sm font-medium">
             Recipients
-            <select
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            <AppSelect
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
               value={audience}
-              onChange={(e) =>
-                setAudience(e.target.value as typeof audience)
-              }
-            >
-              <option value="by_user">One person (student or tutor)</option>
-              <option value="selected">Selected from Students page</option>
-              <option value="all_students">All students</option>
-              <option value="all_tutors">All tutors</option>
-            </select>
+              onChange={(next) => setAudience(next as typeof audience)}
+              options={[
+                { value: 'by_user', label: 'One person (student or tutor)' },
+                { value: 'selected', label: 'Selected from Students page' },
+                { value: 'all_students', label: 'All students' },
+                { value: 'all_tutors', label: 'All tutors' },
+              ]}
+            />
           </label>
           {audience === 'by_user' ? (
             <label className="block text-sm font-medium">

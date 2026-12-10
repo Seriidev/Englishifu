@@ -7,6 +7,7 @@ import {
   geminiGenerateJson,
   geminiSpeakingApiKey,
 } from '../_lib/gemini.js'
+import { rejectIfLimited } from '../_lib/rateLimit.js'
 
 export const config = {
   api: {
@@ -80,6 +81,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
   }
+
+  if (await rejectIfLimited(req, res, 'score-speaking', 10, 10 * 60 * 1000)) return
 
   const apiKey = geminiSpeakingApiKey()
   if (!apiKey) {
