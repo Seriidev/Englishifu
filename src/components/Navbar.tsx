@@ -4,9 +4,13 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { smoothScrollTo } from '../utils/scroll'
 import { useLanguage } from '../i18n/LanguageContext'
-import { LANG_OPTIONS, type LangCode } from '../i18n/dictionaries'
 import { dashboardPathForRole } from '../utils/authStorage'
 import BrandMark from './shared/BrandMark'
+import LangSwitcher from './shared/LangSwitcher'
+
+const WORDMARK_WIDTH = 455
+const WORDMARK_HEIGHT = 110
+const WORDMARK_ICON_WIDTH = 110
 
 const navKeys = [
   { key: 'nav.home', href: '#home', label: 'Home' },
@@ -22,7 +26,7 @@ export default function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
-  const { lang, setLang, t } = useLanguage()
+  const { t } = useLanguage()
   const [activeNav, setActiveNav] = useState<NavLabel>('Home')
   const [mobileOpen, setMobileOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
@@ -54,11 +58,16 @@ export default function Navbar() {
       header.style.paddingTop = `${lerp(sm ? 20 : 16, wide ? 10 : 6)}px`
       bar.style.boxShadow = `0 ${lerp(8, 4)}px ${lerp(30, 16)}px rgba(79, 124, 255, ${lerp(0.1, 0.16)})`
 
+      const brandHeight = lerp(sm ? 36 : 32, wide ? 26 : 22)
+      const brandFullWidth = brandHeight * (WORDMARK_WIDTH / WORDMARK_HEIGHT)
+      const brandIconWidth = brandHeight * (WORDMARK_ICON_WIDTH / WORDMARK_HEIGHT)
+      brand.style.height = `${brandHeight}px`
+      brand.style.width = `${lerp(brandFullWidth, brandIconWidth)}px`
+
       if (wide) {
         shell.style.width = '100%'
         bar.style.padding = `${lerp(12, 8)}px 20px`
         bar.style.backgroundColor = ''
-        brand.style.fontSize = ''
         menuBtn.style.width = ''
         menuBtn.style.height = ''
         return
@@ -68,7 +77,6 @@ export default function Navbar() {
       shell.style.width = `${100 - cut}%`
       bar.style.padding = `${lerp(sm ? 12 : 10, 3)}px ${lerp(sm ? 16 : 12, 10)}px`
       bar.style.backgroundColor = `rgba(255,255,255,${0.8 + 0.16 * p})`
-      brand.style.fontSize = `${lerp(sm ? 18 : 16, 14)}px`
       const btn = lerp(40, 32)
       menuBtn.style.width = `${btn}px`
       menuBtn.style.height = `${btn}px`
@@ -180,32 +188,6 @@ export default function Navbar() {
     )
   }
 
-  const LangSwitcher = ({ compact = false }: { compact?: boolean }) => (
-    <div
-      className={`flex items-center rounded-full bg-gray-50 p-1 ${compact ? 'flex-1' : ''}`}
-      role="group"
-      aria-label="Language"
-    >
-      {LANG_OPTIONS.map(({ code, label }) => {
-        const isActive = lang === code
-        return (
-          <button
-            key={code}
-            type="button"
-            onClick={() => setLang(code as LangCode)}
-            className={`${compact ? 'flex-1' : ''} rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all duration-300 ${
-              isActive
-                ? 'bg-white text-ink shadow-sm'
-                : 'text-gray-400 hover:text-ink'
-            }`}
-          >
-            {label}
-          </button>
-        )
-      })}
-    </div>
-  )
-
   return (
     <header
       ref={headerRef}
@@ -221,8 +203,11 @@ export default function Navbar() {
             onClick={(e) => handleNavClick(e, 'Home', '#home')}
             className="flex shrink-0 items-center pl-1"
           >
-            <span ref={brandRef} className="text-base tracking-tight sm:text-lg">
-              <BrandMark />
+            <span
+              ref={brandRef}
+              className="inline-flex h-8 shrink-0 overflow-hidden sm:h-9"
+            >
+              <BrandMark fluid />
             </span>
           </a>
 
@@ -248,7 +233,7 @@ export default function Navbar() {
           </nav>
 
           <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
-            <div className="hidden sm:flex">
+            <div className="hidden lg:block">
               <LangSwitcher />
             </div>
 
@@ -260,7 +245,7 @@ export default function Navbar() {
               ref={menuBtnRef}
               type="button"
               className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-gray-50 lg:hidden"
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((v) => !v)}
             >
@@ -276,11 +261,11 @@ export default function Navbar() {
         <div
           className={`origin-top overflow-hidden transition-all duration-300 ease-out lg:hidden ${
             mobileOpen
-              ? 'mt-2 max-h-[480px] scale-100 opacity-100'
+              ? 'mt-2 max-h-[min(80vh,640px)] scale-100 opacity-100'
               : 'pointer-events-none max-h-0 scale-95 opacity-0'
           }`}
         >
-          <div className="rounded-3xl bg-white p-4 shadow-[0_8px_30px_rgba(11,27,61,0.1)] ring-1 ring-black/[0.04]">
+          <div className="max-h-[min(80vh,640px)] overflow-y-auto rounded-3xl bg-white p-4 shadow-[0_8px_30px_rgba(11,27,61,0.1)] ring-1 ring-black/[0.04]">
             <nav className="flex flex-col gap-1" aria-label="Mobile">
               {navKeys.map((link) => {
                 const isActive = activeNav === link.label
@@ -301,10 +286,14 @@ export default function Navbar() {
               })}
             </nav>
 
+            <div className="mt-3 border-t border-gray-100 pt-3">
+              <LangSwitcher
+                variant="menu"
+                onSelect={() => setMobileOpen(false)}
+              />
+            </div>
+
             <div className="mt-3 flex flex-col gap-2 border-t border-gray-100 pt-3">
-              <div className="w-full sm:hidden">
-                <LangSwitcher compact />
-              </div>
               <AuthButtons mobile />
             </div>
           </div>

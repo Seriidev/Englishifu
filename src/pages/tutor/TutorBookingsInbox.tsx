@@ -117,7 +117,7 @@ export default function TutorBookingsInbox() {
     try {
       await syncApiSession(user)
       await completeBooking(id)
-      setFlash('Lesson completed. Student received +10 XP.')
+      setFlash('Lesson completed. Student received +10 Stars.')
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to complete')
@@ -148,7 +148,7 @@ export default function TutorBookingsInbox() {
         </h2>
         <p className="mt-1 text-sm text-slate-500">
           New student requests stay here until you accept them. Completing an
-          accepted lesson gives the student +10 XP.
+          accepted lesson gives the student +10 Stars.
         </p>
       </div>
 
@@ -300,7 +300,7 @@ export default function TutorBookingsInbox() {
                     ) : null}
                     {b.status === 'completed' ? (
                       <span className="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-500">
-                        +10 XP
+                        +10 Stars
                       </span>
                     ) : null}
                   </div>

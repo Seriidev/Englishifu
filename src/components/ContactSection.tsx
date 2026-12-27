@@ -32,11 +32,11 @@ interface ConsultationForm {
   message: string
 }
 
-const goals: Exclude<Goal, ''>[] = [
-  'TOEFL Preparation',
-  'Speaking',
-  'IELTS',
-  'General English',
+const goals: { value: Exclude<Goal, ''>; labelKey: string }[] = [
+  { value: 'TOEFL Preparation', labelKey: 'contact.goal.toefl' },
+  { value: 'Speaking', labelKey: 'contact.goal.speaking' },
+  { value: 'IELTS', labelKey: 'contact.goal.ielts' },
+  { value: 'General English', labelKey: 'contact.goal.general' },
 ]
 
 const contactItems: {
@@ -54,14 +54,14 @@ const contactItems: {
   {
     icon: FaTelegram,
     label: 'Telegram',
-    value: '@englishcore',
-    href: 'https://t.me/englishcore',
+    value: '@englishcoree',
+    href: 'https://t.me/englishcoree',
   },
   {
     icon: FaInstagram,
     label: 'Instagram',
-    value: '@englishcore',
-    href: 'https://instagram.com/englishcore',
+    value: '@englishcore.tm',
+    href: 'https://instagram.com/englishcore.tm',
   },
   {
     icon: FaTiktok,
@@ -82,7 +82,7 @@ const contactItems: {
 ]
 
 const helpLinks = [
-  { label: 'Telegram', href: 'https://t.me/englishcore', icon: FaTelegram },
+  { label: 'Telegram', href: 'https://t.me/englishcoree', icon: FaTelegram },
   { label: 'WhatsApp', href: 'https://wa.me/', icon: FaWhatsapp },
   { label: 'Email', href: 'mailto:support@englishcore.com', icon: FaEnvelope },
 ]
@@ -130,7 +130,7 @@ export default function ContactSection() {
     e.preventDefault()
     if (!form.goal) {
       setSubmitState('error')
-      setSubmitError('Choose a goal')
+      setSubmitError(t('contact.chooseGoal'))
       return
     }
     setSubmitState('sending')
@@ -155,7 +155,7 @@ export default function ContactSection() {
       })
     } catch (err) {
       setSubmitState('error')
-      setSubmitError(err instanceof Error ? err.message : 'Could not submit')
+      setSubmitError(err instanceof Error ? err.message : t('contact.submitError'))
     }
   }
 
@@ -185,7 +185,7 @@ export default function ContactSection() {
           className={`mx-auto max-w-2xl text-center ${visible ? 'animate-fade-up' : 'opacity-0'}`}
         >
           <p className="text-xs font-bold tracking-[0.22em] text-brand uppercase">
-            Connect With Us
+            {t('contact.eyebrow')}
           </p>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
             {t('contact.title')}
@@ -265,7 +265,7 @@ export default function ContactSection() {
               {/* Corner badge */}
               <span className="absolute -top-3 right-6 inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand/35 sm:right-8">
                 <GraduationCap className="h-3.5 w-3.5" aria-hidden />
-                TOEFL Preparation Experts
+                {t('contact.badgeExperts')}
               </span>
 
               <form className="space-y-4" onSubmit={handleSubmit}>
@@ -284,7 +284,7 @@ export default function ContactSection() {
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       className={inputClass}
-                      placeholder="Your full name"
+                      placeholder={t('contact.placeholderName')}
                     />
                   </div>
                   <div>
@@ -301,7 +301,7 @@ export default function ContactSection() {
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       className={inputClass}
-                      placeholder="you@email.com"
+                      placeholder={t('contact.placeholderEmail')}
                     />
                   </div>
                 </div>
@@ -321,7 +321,7 @@ export default function ContactSection() {
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
                       className={inputClass}
-                      placeholder="+1 555 000 0000"
+                      placeholder={t('contact.placeholderPhone')}
                     />
                   </div>
                   <div>
@@ -339,7 +339,7 @@ export default function ContactSection() {
                         setForm({ ...form, toeflScore: e.target.value })
                       }
                       className={inputClass}
-                      placeholder="e.g. 100+"
+                      placeholder={t('contact.placeholderScore')}
                     />
                   </div>
                 </div>
@@ -354,12 +354,15 @@ export default function ContactSection() {
                   <AppSelect
                     id="consult-goal"
                     value={form.goal}
-                    placeholder="Select your goal"
+                    placeholder={t('contact.placeholderGoal')}
                     onChange={(next) =>
                       setForm({ ...form, goal: next as Goal })
                     }
                     className={inputClass}
-                    options={goals.map((goal) => ({ value: goal, label: goal }))}
+                    options={goals.map((goal) => ({
+                      value: goal.value,
+                      label: t(goal.labelKey),
+                    }))}
                   />
                 </div>
 
@@ -378,7 +381,7 @@ export default function ContactSection() {
                       setForm({ ...form, message: e.target.value })
                     }
                     className={`${inputClass} resize-none`}
-                    placeholder="Tell us about your goals, timeline, or questions…"
+                    placeholder={t('contact.placeholderMessage')}
                   />
                 </div>
 
@@ -388,9 +391,9 @@ export default function ContactSection() {
                   className="group mt-2 w-full rounded-2xl bg-brand px-6 py-4 text-base font-semibold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/35 disabled:opacity-60"
                 >
                   {submitState === 'sending'
-                    ? 'Sending…'
+                    ? t('contact.sending')
                     : submitState === 'ok'
-                      ? 'Request sent'
+                      ? t('contact.sent')
                       : t('contact.submit')}
                 </button>
                 {submitError ? (
@@ -402,10 +405,10 @@ export default function ContactSection() {
                     <span className="tracking-tight text-brand" aria-hidden>
                       ★★★★★
                     </span>
-                    4.9 Rating
+                    {t('contact.badgeRating')}
                   </span>
                   <span className="hidden h-1 w-1 rounded-full bg-gray-300 sm:inline-block" />
-                  <span>2500+ students</span>
+                  <span>{t('contact.students')}</span>
                 </div>
               </form>
             </div>
@@ -490,7 +493,7 @@ export default function ContactSection() {
               </ul>
 
               <div className="relative mt-6 border-t border-white/15 pt-5">
-                <p className="text-sm font-semibold">Need immediate help?</p>
+                <p className="text-sm font-semibold">{t('contact.help')}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {helpLinks.map((link) => {
                     const Icon = link.icon

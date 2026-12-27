@@ -11,11 +11,11 @@ async function parseError(res: Response): Promise<string> {
   return `Request failed (${res.status})`
 }
 
-async function adminFetch(path: string, init?: RequestInit) {
+async function adminFetch(path: string, init?: RequestInit, timeoutMs = 20_000) {
   const res = await fetch(path, {
     credentials: 'include',
     ...init,
-    signal: init?.signal ?? AbortSignal.timeout(20_000),
+    signal: init?.signal ?? AbortSignal.timeout(timeoutMs),
     headers: {
       'Content-Type': 'application/json',
       ...(init?.headers ?? {}),
@@ -444,6 +444,13 @@ export async function saveTestResult(input: {
   if (!res.ok) return
 }
 
+export async function fetchLatestFullTestResult(): Promise<unknown> {
+  const res = await fetch('/api/test-results', { credentials: 'include' })
+  if (!res.ok) return null
+  const data = (await res.json()) as { result?: unknown }
+  return data.result ?? null
+}
+
 export async function uploadTutorResume(file: File) {
   if (file.type !== 'application/pdf') {
     throw new Error('Please upload a PDF')
@@ -509,6 +516,59 @@ export interface AdminAnalytics {
 
 export async function fetchAdminAnalytics(days = 30): Promise<AdminAnalytics> {
   return adminFetch(`/api/admin/analytics?days=${days}`) as unknown as Promise<AdminAnalytics>
+}
+
+export interface AdminMusicTrack {
+  id: number
+  title: string
+  artist: string
+  audioUrl: string
+  fileName?: string | null
+  isPublished: boolean
+  displayOrder: number
+}
+
+export async function fetchAdminMusic(): Promise<AdminMusicTrack[]> {
+  const data = await adminFetch('/api/admin/music')
+  return (data.tracks as AdminMusicTrack[]) || []
+}
+
+export async function saveAdminMusic(input: {
+  title: string
+  artist: string
+  audioUrl: string
+  fileName?: string | null
+  isPublished?: boolean
+}): Promise<AdminMusicTrack> {
+  const data = await adminFetch(
+    '/api/admin/music',
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+    },
+    60_000,
+  )
+  return data.track as AdminMusicTrack
+}
+
+export async function updateAdminMusic(
+  id: number,
+  input: {
+    title: string
+    artist: string
+    isPublished?: boolean
+    displayOrder?: number
+  },
+): Promise<AdminMusicTrack> {
+  const data = await adminFetch(`/api/admin/music/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+  return data.track as AdminMusicTrack
+}
+
+export async function deleteAdminMusic(id: number) {
+  await adminFetch(`/api/admin/music/${id}`, { method: 'DELETE' })
 }
 
 export function fileToDataUrl(file: File): Promise<string> {

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
+import { useLanguage } from '../i18n/LanguageContext'
 import { slowScrollToTop } from '../utils/scroll'
 
 const SHOW_AFTER_PX = 400
 
 export default function ScrollToTopButton() {
+  const { t } = useLanguage()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export default function ScrollToTopButton() {
   return (
     <button
       type="button"
-      aria-label="Scroll to top"
+      aria-label={t('nav.scrollTop')}
       onClick={() => slowScrollToTop(1600)}
       className={`fixed right-4 bottom-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:bg-brand-dark sm:right-6 sm:bottom-6 ${
         visible

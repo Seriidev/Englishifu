@@ -5,11 +5,16 @@ import {
   HiOutlineChevronRight,
 } from 'react-icons/hi2'
 import { useAuth } from '../auth/AuthContext'
+import SectionTitleHint from '../components/study/SectionTitleHint'
 import VocabWordCard from '../components/study/vocabulary/VocabWordCard'
 import { FilterScrollRow } from '../components/study/library/LibraryFilterMenu'
 import { mockToeflVocabulary } from '../mocks/studyContentMock'
-import type { VocabTopic } from '../types/studyContent'
-import { readSavedVocabIds, writeSavedVocabIds } from '../utils/vocabStorage'
+import type { VocabTopic, VocabWord } from '../types/studyContent'
+import {
+  readCustomVocabWords,
+  readSavedVocabIds,
+  writeSavedVocabIds,
+} from '../utils/vocabStorage'
 
 const PAGE_SIZE = 10
 
@@ -21,6 +26,7 @@ const TOPICS: { id: 'all' | VocabTopic; label: string }[] = [
   { id: 'conversation', label: 'Conversation' },
   { id: 'environment', label: 'Environment' },
   { id: 'toefl', label: 'TOEFL Preparation' },
+  { id: 'reading', label: 'Reading' },
 ]
 
 export default function StudyVocabularyPage() {
@@ -32,20 +38,29 @@ export default function StudyVocabularyPage() {
   const [savedIds, setSavedIds] = useState<string[]>(() =>
     readSavedVocabIds(userId),
   )
+  const [customWords, setCustomWords] = useState<VocabWord[]>(() =>
+    readCustomVocabWords(userId),
+  )
 
   useEffect(() => {
     setSavedIds(readSavedVocabIds(userId))
+    setCustomWords(readCustomVocabWords(userId))
   }, [userId])
 
   const savedSet = useMemo(() => new Set(savedIds), [savedIds])
+  const catalog = useMemo(
+    () => [...mockToeflVocabulary, ...customWords],
+    [customWords],
+  )
 
   const filtered = useMemo(() => {
-    return mockToeflVocabulary.filter((item) => {
-      if (myWordsOnly && !savedSet.has(item.id)) return false
+    return catalog.filter((item) => {
+      const saved = savedSet.has(item.id)
+      if (myWordsOnly ? !saved : saved) return false
       if (topic !== 'all' && item.topic !== topic) return false
       return true
     })
-  }, [myWordsOnly, savedSet, topic])
+  }, [catalog, myWordsOnly, savedSet, topic])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
@@ -64,6 +79,7 @@ export default function StudyVocabularyPage() {
         ? prev.filter((item) => item !== id)
         : [...prev, id]
       writeSavedVocabIds(userId, next)
+      setCustomWords(readCustomVocabWords(userId))
       return next
     })
   }
@@ -79,9 +95,10 @@ export default function StudyVocabularyPage() {
   return (
     <section className="space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-          Vocabulary
-        </h2>
+        <SectionTitleHint
+          title="Vocabulary"
+          hint="Learn useful words by topic, hear the pronunciation, and save them to My words."
+        />
         <button
           type="button"
           onClick={() => setMyWordsOnly((value) => !value)}
@@ -149,7 +166,11 @@ export default function StudyVocabularyPage() {
         <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
           {myWordsOnly
             ? 'No saved words yet. Tap the pin on a card to add it here.'
-            : 'No words in this topic.'}
+            : catalog.some(
+                  (item) => topic === 'all' || item.topic === topic,
+                )
+              ? 'Pinned words are in My words.'
+              : 'No words in this topic.'}
         </p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">

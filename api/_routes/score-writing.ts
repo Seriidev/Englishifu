@@ -11,6 +11,8 @@ export type WritingTaskTypeAi =
   | 'build-sentence'
   | 'write-email'
   | 'academic-discussion'
+  | 'argumentative-essay'
+  | 'motivational-essay'
 
 interface ScoreWritingRequest {
   taskType: WritingTaskTypeAi
@@ -103,12 +105,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { taskType, prompt, studentResponse } = body ?? {}
   const language =
     COACH_LANGUAGES[typeof body?.language === 'string' ? body.language : ''] ?? 'English'
+  const isEssay =
+    taskType === 'argumentative-essay' || taskType === 'motivational-essay'
 
   if (!studentResponse?.trim()) {
     return res.status(400).json({ error: 'No response provided' })
   }
 
-  const systemPrompt = `You are an expert TOEFL iBT Writing rater and coach.
+  const coachFocus = isEssay
+    ? `Then coach the actual essay, not a generic template:
+- feedback: 2 sentences on the weakest part of this essay and what to fix first.
+- strengths: up to 3 things this essay already does.
+- improvements: 3 short practice actions for this week.
+- coaching: 3 or 4 notes, most important first. Each note has:
+  - focus: a short label such as Thesis, Support, Weak phrasing, Structure, Lesson, or Grammar.
+  - quote: a short phrase copied from the student's own text. Use an empty string only if there is nothing to quote.
+  - advice: what is weak and one stronger way to say it, or what to practice.
+Always include a Structure note: name the paragraph or section that is thin, missing, or off-task.
+Always include a Weak phrasing note when a sentence is vague, empty, or too simple, and quote that sentence.
+${
+  taskType === 'argumentative-essay'
+    ? 'Always include a Thesis or Support note: whether the position is clear and whether the arguments use real examples.'
+    : 'Always include a Lesson note: whether the story shows a clear change and a specific lesson.'
+}`
+    : `Then coach the actual text, not a generic essay:
+- feedback: 2 sentences on the single skill to work on first.
+- strengths: up to 3 things this response already does.
+- improvements: 3 short practice actions for this week.
+- coaching: 3 or 4 notes, most important first. Each note has:
+  - focus: a short label such as Purpose, Weak phrasing, Support, Tone, or Grammar.
+  - quote: a short phrase copied from the student's own text. Use an empty string only if there is nothing to quote.
+  - advice: what is weak and one stronger way to say it, or what to practice.
+Always include a Purpose note: for an email, whether the reason and the request are clear; for a discussion, whether the opinion and why they hold it are clear.
+Always include a Weak phrasing note when a sentence is vague, empty, or too simple, and quote that sentence.`
+
+  const systemPrompt = `You are an expert ${isEssay ? 'essay' : 'TOEFL iBT'} Writing rater and coach.
 Score the student's response on 4 dimensions, each 0-5:
 - Grammar & Mechanics: correctness of grammar, syntax, punctuation
 - Vocabulary & Word Choice: range and precision of vocabulary
@@ -119,16 +150,7 @@ Be a strict but fair rater. Do not inflate scores. Average independent-level wri
 Task type: ${taskType ?? 'unknown'}
 Task prompt: ${prompt ?? ''}
 
-Then coach the actual text, not a generic essay:
-- feedback: 2 sentences on the single skill to work on first.
-- strengths: up to 3 things this response already does.
-- improvements: 3 short practice actions for this week.
-- coaching: 3 or 4 notes, most important first. Each note has:
-  - focus: a short label such as Purpose, Weak phrasing, Support, Tone, or Grammar.
-  - quote: a short phrase copied from the student's own text. Use an empty string only if there is nothing to quote.
-  - advice: what is weak and one stronger way to say it, or what to practice.
-Always include a Purpose note: for an email, whether the reason and the request are clear; for a discussion, whether the opinion and why they hold it are clear.
-Always include a Weak phrasing note when a sentence is vague, empty, or too simple, and quote that sentence.
+${coachFocus}
 Write feedback, strengths, improvements, focus, and advice in ${language}. Keep quotes in the student's original words.
 
 Respond ONLY with valid JSON matching this exact schema, no other text.`

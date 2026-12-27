@@ -41,4 +41,6 @@ export interface TutorReviewsResponse {
   reviews: TutorReview[]
   averageRating: number
   totalReviews: number
+  alreadyReviewed?: boolean
+  viewerRating?: number | null
 }

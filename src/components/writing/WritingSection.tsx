@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { useAuth } from '../../auth/AuthContext'
+import { recordExercise } from '../../utils/badgeProgress'
 import toeflWritingJson from '../../data/toefl-writing.json'
 import type {
   ToeflWritingBank,
@@ -107,6 +109,7 @@ function discussionPrompt(item: WriteForAcademicDiscussionItem): string {
 
 export default function WritingSection({ onExit, onComplete }: Props) {
   const { lang } = useLanguage()
+  const { user } = useAuth()
   const [stage, setStage] = useState<Stage>('intro')
   const [session, setSession] = useState<WritingSession | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
@@ -135,6 +138,7 @@ export default function WritingSection({ onExit, onComplete }: Props) {
 
   const finishWithResults = (next: TaskResult[]) => {
     const band = aggregateWritingBand(next.map((result) => result.score))
+    recordExercise(user?.id, 'writing')
     if (onComplete) {
       onComplete({ rawScore: band.rawScore, bandScore: band.bandScore, details: writingDetails(next) })
       return

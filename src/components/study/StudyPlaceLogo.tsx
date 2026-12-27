@@ -5,10 +5,10 @@ export default function StudyPlaceLogo({ className = '' }: { className?: string 
   return (
     <Link
       to="/"
-      className={`min-w-0 truncate text-[17px] text-slate-900 ${className}`}
+      className={`min-w-0 text-[17px] text-slate-900 ${className}`}
       aria-label="EnglishCore home"
     >
-      <BrandMark />
+      <BrandMark compact />
     </Link>
   )
 }

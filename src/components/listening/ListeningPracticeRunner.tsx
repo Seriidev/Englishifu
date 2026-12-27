@@ -14,6 +14,7 @@ import TestShell from '../toefl/TestShell'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAuth } from '../../auth/AuthContext'
 import { recordAccuracyAttempt } from '../../utils/studyProgressStats'
+import { recordExercise } from '../../utils/badgeProgress'
 
 export default function ListeningPracticeRunner() {
   const { practiceId } = useParams<{ practiceId: string }>()
@@ -78,6 +79,7 @@ export default function ListeningPracticeRunner() {
       nextFlags.filter(Boolean).length,
       nextFlags.length,
     )
+    recordExercise(user?.id, 'listening')
     setDone(true)
   }
 

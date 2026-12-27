@@ -10,9 +10,9 @@ export interface Teacher {
   specialization: string
   specialty: TeacherSpecialty
   /** Short bio shown on carousel card */
-  bio: string
+  bioKey: string
   /** Pill badge, e.g. "180+ lessons" */
-  badge: string
+  badgeKey: string
   experience: string
   lessonsCount: number
   isVerified: boolean
@@ -28,8 +28,8 @@ export const teachers: Teacher[] = [
     countryFlag: '🇺🇸',
     specialization: 'TOEFL Preparation Expert',
     specialty: 'Reading',
-    bio: 'TOEFL Preparation Reading coach with a practice-first method and clear score strategies.',
-    badge: '180+ lessons',
+    bioKey: 'teachers.t1.bio',
+    badgeKey: 'teachers.t1.badge',
     experience: '8+ years',
     lessonsCount: 180,
     isVerified: true,
@@ -43,8 +43,8 @@ export const teachers: Teacher[] = [
     countryFlag: '🇰🇷',
     specialization: 'IELTS Expert',
     specialty: 'Speaking',
-    bio: 'Speaking coach helping students sound natural, confident, and exam-ready.',
-    badge: '220+ lessons',
+    bioKey: 'teachers.t2.bio',
+    badgeKey: 'teachers.t2.badge',
     experience: '6+ years',
     lessonsCount: 220,
     isVerified: true,
@@ -58,8 +58,8 @@ export const teachers: Teacher[] = [
     countryFlag: '🇬🇧',
     specialization: 'Speaking Coach',
     specialty: 'Speaking',
-    bio: 'Fluency trainer for Speaking Club and TOEFL Preparation Interview-style practice.',
-    badge: '310+ lessons',
+    bioKey: 'teachers.t3.bio',
+    badgeKey: 'teachers.t3.badge',
     experience: '10+ years',
     lessonsCount: 310,
     isVerified: true,
@@ -73,8 +73,8 @@ export const teachers: Teacher[] = [
     countryFlag: '🇨🇦',
     specialization: 'TOEFL Preparation Expert',
     specialty: 'Writing',
-    bio: 'Academic Writing mentor for emails, essays, and discussion tasks.',
-    badge: '95+ lessons',
+    bioKey: 'teachers.t4.bio',
+    badgeKey: 'teachers.t4.badge',
     experience: '5+ years',
     lessonsCount: 95,
     isVerified: false,

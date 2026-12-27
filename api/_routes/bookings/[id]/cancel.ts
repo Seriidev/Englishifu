@@ -60,7 +60,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const subjectLabel = booking.subject || 'Lesson'
     const otherId =
       user.id === booking.student_id ? booking.tutor_id : booking.student_id
-    const declined = wasPending && user.role === 'tutor'
+    const declined = wasPending
     const title = declined ? 'Request declined' : 'Booking cancelled'
 
     await createNotification({

@@ -42,6 +42,8 @@ export default function StudyTutorDetailPage() {
   const [avgRating, setAvgRating] = useState(0)
   const [reviewsCount, setReviewsCount] = useState(0)
   const [reviews, setReviews] = useState<TutorReview[]>([])
+  const [alreadyReviewed, setAlreadyReviewed] = useState(false)
+  const [viewerRating, setViewerRating] = useState<number | undefined>()
   const [reviewsLoading, setReviewsLoading] = useState(true)
   const [reviewsTick, setReviewsTick] = useState(0)
   const followId = listing?.id ?? registered?.id ?? routeHandle
@@ -127,10 +129,21 @@ export default function StudyTutorDetailPage() {
         setReviews(data.reviews)
         setAvgRating(data.averageRating)
         setReviewsCount(data.totalReviews)
+        const mine = user
+          ? data.reviews.find((r) => r.student_id === user.id)
+          : undefined
+        setAlreadyReviewed(
+          Boolean(data.alreadyReviewed) || Boolean(mine),
+        )
+        setViewerRating(
+          data.viewerRating ?? mine?.rating,
+        )
       })
       .catch(() => {
         if (cancelled) return
         setReviews([])
+        setAlreadyReviewed(false)
+        setViewerRating(undefined)
       })
       .finally(() => {
         if (!cancelled) setReviewsLoading(false)
@@ -138,7 +151,7 @@ export default function StudyTutorDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [routeHandle, reviewsTick])
+  }, [routeHandle, reviewsTick, user])
 
   if (profileLoading) {
     return (
@@ -255,7 +268,7 @@ export default function StudyTutorDetailPage() {
           onFollow={toggleFollow}
           onBook={openBookingPanel}
           onWriteReview={
-            user?.role === 'student'
+            user?.role === 'student' && !alreadyReviewed
               ? () => {
                   const target =
                     document.getElementById('leave-review') ??
@@ -271,15 +284,9 @@ export default function StudyTutorDetailPage() {
             tutorHandle={routeHandle}
             tutorName={fullName}
             alreadyReviewed={Boolean(
-              user &&
-                user.role === 'student' &&
-                reviews.some((r) => r.student_id === user.id),
+              user && user.role === 'student' && alreadyReviewed,
             )}
-            existingRating={
-              user
-                ? reviews.find((r) => r.student_id === user.id)?.rating
-                : undefined
-            }
+            existingRating={viewerRating}
             onSubmitted={() => setReviewsTick((n) => n + 1)}
           />
 

@@ -121,7 +121,7 @@ export default function Hero() {
         </div>
 
         <h1 className="min-h-[3.5rem] max-w-2xl text-4xl font-bold leading-[1.15] tracking-tight text-ink sm:min-h-[4.5rem] sm:text-5xl lg:text-[3.4rem]">
-          <span className="sr-only">TOEFL preparation and essay practice</span>
+          <span className="sr-only">{t('hero.srTitle')}</span>
           <span aria-hidden="true">
             {renderTypedText(current.text, displayed, current.highlight)}
             <span className="ml-0.5 inline-block h-[0.9em] w-[3px] translate-y-[0.1em] animate-cursor-blink bg-brand align-baseline" />

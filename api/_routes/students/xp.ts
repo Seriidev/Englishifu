@@ -46,7 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
   } catch (err) {
     console.error('GET students/xp:', err)
-    return res.status(500).json({ error: 'Failed to load XP' })
+    return res.status(500).json({ error: 'Failed to load Stars' })
   }
 }
 

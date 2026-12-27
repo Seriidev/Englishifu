@@ -213,7 +213,7 @@ export default function BookingsList({ role, emptyHint }: BookingsListProps) {
                     >
                       {busyId === b.id
                         ? 'Saving…'
-                        : b.status === 'pending' && role === 'tutor'
+                        : b.status === 'pending'
                           ? 'Decline'
                           : 'Cancel'}
                     </button>

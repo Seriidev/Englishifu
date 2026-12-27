@@ -31,6 +31,10 @@ export const FULL_TEST_ORDER: FullTestSection[] = [
 
 export const FULL_TEST_RESULT_KEY = 'toefl-full-test-result'
 
+function resultStorageKey(userId?: string | null) {
+  return userId ? `${FULL_TEST_RESULT_KEY}:${userId}` : `${FULL_TEST_RESULT_KEY}:guest`
+}
+
 const CEFR_MAP: Record<number, string> = {
   6: 'C2',
   5.5: 'C1',
@@ -76,25 +80,28 @@ export function buildFullTestResult(
   }
 }
 
-export function saveFullTestResult(result: FullTestResult): void {
+export function saveFullTestResult(
+  result: FullTestResult,
+  userId?: string | null,
+): void {
   const raw = JSON.stringify(result)
+  const key = resultStorageKey(userId)
   try {
-    sessionStorage.setItem(FULL_TEST_RESULT_KEY, raw)
+    sessionStorage.setItem(key, raw)
   } catch {
     /* ignore quota / private mode */
   }
   try {
-    localStorage.setItem(FULL_TEST_RESULT_KEY, raw)
+    localStorage.setItem(key, raw)
   } catch {
     /* ignore */
   }
 }
 
-export function loadFullTestResult(): FullTestResult | null {
+export function loadFullTestResult(userId?: string | null): FullTestResult | null {
   try {
-    const raw =
-      sessionStorage.getItem(FULL_TEST_RESULT_KEY) ??
-      localStorage.getItem(FULL_TEST_RESULT_KEY)
+    const key = resultStorageKey(userId)
+    const raw = sessionStorage.getItem(key) ?? localStorage.getItem(key)
     if (!raw) return null
     return JSON.parse(raw) as FullTestResult
   } catch {

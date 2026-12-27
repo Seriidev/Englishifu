@@ -17,9 +17,14 @@ import {
   mockToeflNews,
   mockWelcomeSlides,
 } from '../mocks/studyPlaceMock'
-import { loadFullTestResult } from '../scoring/overallScoring'
+import {
+  loadFullTestResult,
+  saveFullTestResult,
+  type FullTestResult,
+} from '../scoring/overallScoring'
 import { buildTestAnalysis } from '../scoring/testAnalysis'
 import {
+  fetchLatestFullTestResult,
   fetchPublicBanners,
   fetchPublicNews,
 } from '../utils/adminPanelApi'
@@ -36,7 +41,7 @@ export default function StudyPlaceHome() {
   const [stats, setStats] = useState<StudyStatData[]>(() =>
     buildStudyStats({ userId: user?.id ?? null, bookings: [] }),
   )
-  const fullResult = useMemo(() => loadFullTestResult(), [])
+  const [fullResult, setFullResult] = useState<FullTestResult | null>(null)
   const analysis = useMemo(() => buildTestAnalysis(fullResult), [fullResult])
   const skillResults = fullResult
     ? [
@@ -67,6 +72,30 @@ export default function StudyPlaceHome() {
   const [newsItems, setNewsItems] = useState(
     mockToeflNews ? [mockToeflNews] : [],
   )
+
+  useEffect(() => {
+    const userId = user?.id ?? null
+    setFullResult(userId ? loadFullTestResult(userId) : null)
+    if (!userId) return
+    let cancelled = false
+    void fetchLatestFullTestResult()
+      .then((remote) => {
+        if (cancelled) return
+        if (!remote || typeof remote !== 'object') {
+          setFullResult(loadFullTestResult(userId))
+          return
+        }
+        const result = remote as FullTestResult
+        saveFullTestResult(result, userId)
+        setFullResult(result)
+      })
+      .catch(() => {
+        if (!cancelled) setFullResult(loadFullTestResult(userId))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
 
   useEffect(() => {
     const userId = user?.id ?? null

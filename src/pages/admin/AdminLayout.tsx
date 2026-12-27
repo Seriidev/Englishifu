@@ -153,7 +153,7 @@ export default function AdminLayout() {
               )}
             </button>
             <div className="min-w-0 flex-1 lg:hidden">
-              <BrandMark className="text-lg" />
+              <BrandMark compact />
             </div>
             <div className="ml-auto flex items-center gap-2 sm:gap-3">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-500">

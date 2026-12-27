@@ -76,7 +76,7 @@ function TutorCardBody({ tutor }: { tutor: TutorListingCard }) {
 
       <Link
         to={`/study/tutors/${tutor.handle}`}
-        className="mt-4 inline-flex w-fit rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-600"
+        className="mt-4 inline-flex w-fit rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-600 lg:w-full lg:justify-center"
       >
         Book a lesson
       </Link>
@@ -86,14 +86,14 @@ function TutorCardBody({ tutor }: { tutor: TutorListingCard }) {
 
 export default function TutorCard({ tutor }: TutorCardProps) {
   return (
-    <article className="flex min-h-36 flex-row overflow-hidden rounded-[24px] bg-white shadow-[0_10px_28px_rgba(0,0,0,0.12)]">
-      <div className="relative w-28 shrink-0 self-stretch sm:w-40 md:w-48">
+    <article className="flex min-h-36 flex-row overflow-hidden rounded-[24px] bg-white shadow-[0_10px_28px_rgba(0,0,0,0.12)] lg:min-h-0 lg:flex-col">
+      <div className="relative w-28 shrink-0 self-stretch sm:w-40 md:w-48 lg:h-52 lg:w-full">
         <TutorPhoto tutor={tutor} className="absolute inset-0 h-full w-full" />
         <div className="absolute bottom-2 left-2">
           <StatusBadge status={tutor.availabilityStatus} />
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4">
+      <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4 lg:justify-start">
         <TutorCardBody tutor={tutor} />
       </div>
     </article>

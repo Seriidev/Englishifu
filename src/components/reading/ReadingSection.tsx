@@ -15,6 +15,7 @@ import {
 import TestShell from '../toefl/TestShell'
 import { useAuth } from '../../auth/AuthContext'
 import { recordAccuracyAttempt } from '../../utils/studyProgressStats'
+import { recordExercise } from '../../utils/badgeProgress'
 import SectionTimer from '../toefl/SectionTimer'
 import AcademicPassageView from './AcademicPassageView'
 import CompleteTheWordsView from './CompleteTheWordsView'
@@ -103,6 +104,7 @@ export default function ReadingSection({
     (correct: number, total: number) => {
       setTimerRunning(false)
       recordAccuracyAttempt(user?.id ?? null, correct, total)
+      recordExercise(user?.id, 'reading')
       const score = toScore(correct, total)
       if (onComplete) {
         onComplete({

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
-import { HiOutlineArrowLeft } from 'react-icons/hi2'
+import { useLocation, useParams } from 'react-router-dom'
 import GutenbergReader from '../components/study/library/GutenbergReader'
+import ReaderHeader from '../components/study/library/ReaderHeader'
+import ReaderWordLookup from '../components/study/library/ReaderWordLookup'
 import type { LibraryItem } from '../types/studyContent'
 import { fetchLibraryBooks } from '../utils/libraryApi'
 import { notifyStudentXpChanged } from '../utils/studentXp'
@@ -91,23 +92,11 @@ function PdfLibraryReader({
 
   return (
     <section className="flex min-h-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to={backTo}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-indigo-600"
-        >
-          <HiOutlineArrowLeft className="h-4 w-4" aria-hidden />
-          Library
-        </Link>
-        <div className="min-w-0">
-          <h2 className="truncate text-lg font-bold text-slate-900 sm:text-xl dark:text-white">
-            {book?.title ?? (missing ? 'Book not found' : 'Opening book…')}
-          </h2>
-          {book?.author ? (
-            <p className="truncate text-sm text-slate-500">{book.author}</p>
-          ) : null}
-        </div>
-      </div>
+      <ReaderHeader
+        backTo={backTo}
+        title={book?.title ?? (missing ? 'Book not found' : 'Opening book…')}
+        author={book?.author}
+      />
 
       {missing && !book ? (
         <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
@@ -119,14 +108,16 @@ function PdfLibraryReader({
         </p>
       ) : (
         <div
-          className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white"
+          className="reader-paper keep-white relative overflow-hidden rounded-2xl border border-slate-200 bg-white"
           onContextMenu={(event) => event.preventDefault()}
         >
           {viewerUrl ? (
             <iframe
               title={book?.title || 'Book'}
+              data-reader-frame
               src={viewerUrl}
               className="h-[calc(100svh-11rem)] w-full bg-white"
+              style={{ colorScheme: 'light' }}
             />
           ) : (
             <div className="flex h-[calc(100svh-11rem)] items-center justify-center text-sm text-slate-500">
@@ -135,6 +126,7 @@ function PdfLibraryReader({
           )}
         </div>
       )}
+      {viewerUrl ? <ReaderWordLookup /> : null}
     </section>
   )
 }

@@ -86,6 +86,99 @@ export const INDEXABLE_PAGES: PageSeo[] = [
     priority: '0.3',
   },
   {
+    path: '/help',
+    title: 'Help Center | Englishcore',
+    description:
+      'Englishcore rules for accounts, study, and community, plus who to contact for help.',
+    index: true,
+    priority: '0.4',
+  },
+  {
+    path: '/support',
+    title: 'Contact Support | Englishcore',
+    description:
+      'Contact Englishcore support by email, Telegram, Instagram, or the support form.',
+    index: true,
+    priority: '0.4',
+  },
+  {
+    path: '/pricing',
+    title: 'Pricing Plans | Englishcore',
+    description: 'Englishcore pricing plans are coming soon.',
+    index: true,
+    priority: '0.3',
+  },
+  {
+    path: '/student-guide',
+    title: 'Student Guide | Englishcore',
+    description:
+      'After the placement test, Englishcore gives a guide and roadmap you can follow or share with a tutor.',
+    index: true,
+    priority: '0.4',
+  },
+  {
+    path: '/story',
+    title: 'Our Story | Englishcore',
+    description:
+      'Englishcore helps students around the world learn English and prepare for TOEFL Preparation.',
+    index: true,
+    priority: '0.3',
+  },
+  {
+    path: '/careers',
+    title: 'Careers | Englishcore',
+    description:
+      'Teacher and tutor careers on Englishcore: apply, complete a profile, and teach after approval.',
+    index: true,
+    priority: '0.3',
+  },
+  {
+    path: '/partners',
+    title: 'Partners | Englishcore',
+    description: 'Englishcore partners will be listed on this page.',
+    index: true,
+    priority: '0.3',
+  },
+  {
+    path: '/blog',
+    title: 'Blog | Englishcore',
+    description:
+      'Englishcore blog posts about placement, speaking practice, and the study roadmap.',
+    index: true,
+    priority: '0.4',
+  },
+  {
+    path: '/getting-started',
+    title: 'Getting Started | Englishcore',
+    description:
+      'How a student starts on Englishcore: account, placement test, roadmap, and practice.',
+    index: true,
+    priority: '0.4',
+  },
+  {
+    path: '/toefl-prep',
+    title: 'TOEFL Preparation Guide | Englishcore',
+    description:
+      'How TOEFL Preparation works on Englishcore across reading, listening, speaking, and writing.',
+    index: true,
+    priority: '0.4',
+  },
+  {
+    path: '/tutor-matching',
+    title: 'Tutor Matching | Englishcore',
+    description:
+      'Strict Englishcore rules for approved tutors, bookings, and lesson conduct.',
+    index: true,
+    priority: '0.4',
+  },
+  {
+    path: '/payments',
+    title: 'Payments | Englishcore',
+    description: 'Englishcore payments are coming soon.',
+    index: true,
+    priority: '0.3',
+  },
+  {
     path: '/full-test',
     title: 'Full TOEFL Preparation Practice Test | Englishcore',
     description:
@@ -123,6 +216,17 @@ export function resolveSeo(pathname: string): PageSeo {
   const path = normalizePath(pathname)
   const exact = INDEXABLE_PAGES.find((page) => page.path === path)
   if (exact) return exact
+
+  if (path.startsWith('/blog/')) {
+    return {
+      path,
+      title: 'Blog | Englishcore',
+      description:
+        'Englishcore blog article about placement, speaking practice, or the study roadmap.',
+      index: true,
+      priority: '0.3',
+    }
+  }
 
   if (path.startsWith('/listening/practice/')) {
     return {
@@ -213,8 +317,8 @@ export function structuredData(page: PageSeo): string {
       email: 'support@englishcore.com',
       description: BRAND_DESCRIPTION,
       sameAs: [
-        'https://t.me/englishcore',
-        'https://instagram.com/englishcore',
+        'https://t.me/englishcoree',
+        'https://instagram.com/englishcore.tm',
         'https://tiktok.com/@englishcore',
       ],
     },

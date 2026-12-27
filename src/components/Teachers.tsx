@@ -51,11 +51,11 @@ export default function Teachers() {
                   {teacher.name}
                 </h3>
                 <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/85">
-                  {teacher.bio}
+                  {t(teacher.bioKey)}
                 </p>
                 <div className="mt-4">
                   <span className="inline-flex rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm ring-1 ring-white/20">
-                    {teacher.badge}
+                    {t(teacher.badgeKey)}
                   </span>
                 </div>
               </div>

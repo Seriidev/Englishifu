@@ -7,6 +7,7 @@ import { useTheme } from '../../theme/ThemeContext'
 import { isTutorProfileComplete } from '../../types/user'
 import NotificationBell from '../shared/NotificationBell'
 import TutorApprovedModal from './TutorApprovedModal'
+import StudyMusicPlayer from '../study/StudyMusicPlayer'
 
 const SIDEBAR_COLLAPSED_KEY = 'englishcore_tutor_sidebar_collapsed_v1'
 
@@ -90,8 +91,10 @@ export default function TutorWorkspaceLayout() {
             <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
               {tutor?.fullName ?? 'Teacher'}
             </h1>
+            <div id="study-music-reopen" className="flex items-center empty:hidden" />
             <NotificationBell />
           </div>
+          <StudyMusicPlayer />
         </header>
 
         <div className="mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-x-clip px-3 py-5 sm:px-6 sm:py-8">

@@ -92,6 +92,10 @@ export function studentPublicProfilePath(handle: string): string {
   return `/profile/${handle.replace(/^@/, '')}`
 }
 
+export function studentBookingsPath(handle: string): string {
+  return `${studentPublicProfilePath(handle)}?tab=bookings`
+}
+
 export function forgotPasswordPath(email?: string): string {
   const trimmed = email?.trim() ?? ''
   if (!trimmed) return '/forgot-password'

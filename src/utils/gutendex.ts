@@ -220,6 +220,19 @@ function attemptSignal(parent?: AbortSignal) {
 }
 
 async function requestBooks(url: string, signal?: AbortSignal): Promise<GutendexResponse> {
+  const query = url.includes('?') ? url.slice(url.indexOf('?') + 1) : ''
+  try {
+    const proxied = await fetch(`/api/gutendex?q=${encodeURIComponent(query)}`, {
+      signal: attemptSignal(signal),
+      credentials: 'same-origin',
+    })
+    if (proxied.ok) return (await proxied.json()) as GutendexResponse
+  } catch (err) {
+    if (signal?.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
+      throw err
+    }
+  }
+
   let lastError: Error | null = null
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {

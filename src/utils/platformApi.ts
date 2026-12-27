@@ -53,6 +53,7 @@ export async function fetchTutorReviews(
 ): Promise<TutorReviewsResponse> {
   const res = await fetch(
     `/api/tutors/${encodeURIComponent(handle)}/reviews`,
+    { credentials: 'include', headers: authHeaders() },
   )
   if (!res.ok) throw new Error(await parseError(res))
   return res.json() as Promise<TutorReviewsResponse>

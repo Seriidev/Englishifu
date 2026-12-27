@@ -1,4 +1,4 @@
-import { Calendar, Clock, Mic } from 'lucide-react'
+import { Mic } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { speakingClubMeetings } from '../data/speakingClub'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -45,7 +45,7 @@ export default function SpeakingClub() {
               <div className="relative">
                 <img
                   src={meeting.image}
-                  alt={meeting.imageAlt}
+                  alt={t(meeting.imageAltKey)}
                   width={800}
                   height={450}
                   className="aspect-[16/9] w-full object-cover"
@@ -56,18 +56,19 @@ export default function SpeakingClub() {
               </div>
 
               <div className="flex flex-1 flex-col p-5">
-                <div className="flex flex-wrap gap-4 text-sm text-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4" aria-hidden />
-                    {meeting.date}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-4 w-4" aria-hidden />
-                    {meeting.time}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 text-lg font-bold text-ink">{meeting.title}</h3>
+                <h3 className="text-lg font-bold tracking-tight text-ink">
+                  {meeting.level} {t(meeting.groupKey)}
+                </h3>
+                <dl className="mt-3 space-y-2 text-sm">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="shrink-0 text-muted">{t('club.topic')}</dt>
+                    <dd className="text-right font-semibold text-ink">{t(meeting.topicKey)}</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="shrink-0 text-muted">{t('club.speaker')}</dt>
+                    <dd className="text-right font-semibold text-ink">{meeting.speaker}</dd>
+                  </div>
+                </dl>
               </div>
             </article>
           ))}

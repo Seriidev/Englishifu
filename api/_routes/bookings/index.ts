@@ -177,7 +177,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           t.full_name AS tutor_name,
           t.handle AS tutor_handle,
           EXISTS (
-            SELECT 1 FROM reviews r WHERE r.booking_id = b.id
+            SELECT 1 FROM reviews r
+            WHERE r.student_id = b.student_id AND r.tutor_id = b.tutor_id
           ) AS has_review
         FROM bookings b
         JOIN app_users s ON s.id = b.student_id

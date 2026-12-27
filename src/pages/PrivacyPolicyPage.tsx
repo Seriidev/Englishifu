@@ -34,7 +34,7 @@ const POLICY: Record<LangCode, PolicyCopy> = {
         heading: 'Account information',
         paragraphs: [
           'When you create an account we store your name, email, role (student or tutor), and public handle. Your password is stored only as a secure hash. We never keep the password itself and we do not show it back to you.',
-          'A student profile can also include a photo, city, headline, short summary, CEFR level from the placement test, and experience points. A tutor profile can include specializations, years of experience, hourly rate, about text, and certificate images. If you turn on a public profile, other people can see the fields you chose to publish.',
+          'A student profile can also include a photo, city, headline, short summary, CEFR level from the placement test, and stars. A tutor profile can include specializations, years of experience, hourly rate, about text, and certificate images. If you turn on a public profile, other people can see the fields you chose to publish.',
         ],
       },
       {

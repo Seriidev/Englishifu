@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import SectionTitleHint from '../components/study/SectionTitleHint'
 import SessionFiltersBar from '../components/study/speaking-club/SessionFiltersBar'
 import SessionRow from '../components/study/speaking-club/SessionRow'
 import HowItWorksCard from '../components/study/speaking-club/HowItWorksCard'
@@ -14,6 +15,7 @@ import {
   joinSpeakingClubSession,
   mapApiSessionToUi,
 } from '../utils/platformApi'
+import { markSpeakingClubJoined } from '../utils/badgeProgress'
 
 type DayChip = 'today' | 'tomorrow' | 'this-week' | 'all'
 
@@ -157,6 +159,7 @@ export default function SpeakingClubPage() {
     try {
       await ensureApiSession(user)
       const data = await joinSpeakingClubSession(session.id)
+      markSpeakingClubJoined(user.id)
       window.open(data.meetingLink, '_blank', 'noopener,noreferrer')
       void loadSessions()
     } catch (err) {
@@ -183,11 +186,10 @@ export default function SpeakingClubPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-          Find a Speaking Club
-        </h2>
-      </div>
+      <SectionTitleHint
+        title="Find a Speaking Club"
+        hint="Join a live speaking session with a tutor and other students. Filter by day, save a session, or request a new one."
+      />
 
       <SessionFiltersBar />
 

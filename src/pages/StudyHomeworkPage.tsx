@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import AssignmentBoard from '../components/study/tasks/AssignmentBoard'
+import SectionTitleHint from '../components/study/SectionTitleHint'
 import SearchField from '../components/shared/SearchField'
 import type { AssignmentRow, AssignmentStatus } from '../types/assignment'
 import {
@@ -9,13 +10,14 @@ import {
 } from '../utils/assignmentApi'
 import { syncApiSession } from '../utils/bookingApi'
 
+const HOMEWORK_HINT = 'Work your teacher assigned to you.'
+
 export default function StudyHomeworkPage() {
   const { user } = useAuth()
   const [query, setQuery] = useState('')
   const [rows, setRows] = useState<AssignmentRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-
   const load = useCallback(async () => {
     if (!user || user.role !== 'student') return
     setLoading(true)
@@ -59,14 +61,7 @@ export default function StudyHomeworkPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-          Homework
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Work your teacher assigned to you.
-        </p>
-      </div>
+      <SectionTitleHint title="Homework" hint={HOMEWORK_HINT} />
       <SearchField
         wrapperClassName="w-full max-w-xs"
         value={query}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import SectionTitleHint from '../components/study/SectionTitleHint'
 import TutorFiltersBar from '../components/study/tutors/TutorFiltersBar'
 import TutorCard from '../components/study/tutors/TutorCard'
 import TutorGridPagination from '../components/study/tutors/TutorGridPagination'
@@ -138,11 +139,10 @@ export default function FindTutorPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-          Find a Tutor
-        </h2>
-      </div>
+      <SectionTitleHint
+        title="Find a Tutor"
+        hint="Browse approved teachers, open a profile, and book a lesson."
+      />
 
       <TutorFiltersBar />
 
@@ -168,7 +168,7 @@ export default function FindTutorPage() {
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3 2xl:grid-cols-4">
           {pageItems.map((tutor) => (
             <TutorCard
               key={tutor.id}

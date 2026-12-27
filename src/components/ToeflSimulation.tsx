@@ -30,7 +30,7 @@ export default function ToeflSimulation() {
         <div className="rounded-3xl border border-blue-100 bg-white p-5 shadow-lg shadow-brand/5 sm:p-6">
           <div className="flex items-center justify-between">
             <span className="rounded-full bg-brand-light px-4 py-2 text-xs font-semibold text-brand">
-              Reading · Question 3/10
+              {t('toeflSim.questionMeta')}
             </span>
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
               <Clock className="h-4 w-4 text-brand" aria-hidden />
@@ -101,7 +101,7 @@ export default function ToeflSimulation() {
             <ToeflTryBadge />
           </div>
           <nav
-            aria-label="TOEFL Preparation practice"
+            aria-label={t('toeflSim.practiceNav')}
             className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold"
           >
             <a href="/reading" className="text-brand hover:underline">
@@ -114,7 +114,7 @@ export default function ToeflSimulation() {
               Speaking
             </a>
             <a href="/writing" className="text-brand hover:underline">
-              Essay preparation
+              {t('toeflSim.essay')}
             </a>
           </nav>
           <p className="mt-3 text-base text-muted">{t('toeflSim.noReg')}</p>

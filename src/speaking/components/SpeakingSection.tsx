@@ -6,6 +6,8 @@ import { transcribeRecording } from '../nvidiaAsr'
 import { scoreSpeakingSession } from '../scoreSpeakingItems'
 import type { SectionScore } from '../../scoring/overallScoring'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { useAuth } from '../../auth/AuthContext'
+import { recordSpeakingExercise } from '../../utils/badgeProgress'
 import ListenAndRepeatTask from './ListenAndRepeatTask'
 import InterviewTask from './InterviewTask'
 import SpeakingIntro from './SpeakingIntro'
@@ -38,6 +40,7 @@ export default function SpeakingSection({
   onComplete,
 }: SpeakingSectionProps) {
   const { t } = useLanguage()
+  const { user } = useAuth()
   const recorder = useAudioRecorder()
   const [stage, setStage] = useState<FlowStage>('intro')
   const [lrIndex, setLrIndex] = useState(0)
@@ -86,6 +89,7 @@ export default function SpeakingSection({
   const handleLrComplete = (blob: Blob | null, durationMs: number) => {
     const item = config.listenRepeatItems[lrIndex]
     pushRecording(item.id, 'listen-and-repeat', blob, durationMs)
+    recordSpeakingExercise(user?.id)
 
     if (lrIndex + 1 < config.listenRepeatItems.length) {
       setLrIndex((i) => i + 1)
@@ -97,6 +101,7 @@ export default function SpeakingSection({
   const handleIvComplete = (blob: Blob | null, durationMs: number) => {
     const item = config.interviewItems[ivIndex]
     pushRecording(item.id, 'interview', blob, durationMs)
+    recordSpeakingExercise(user?.id)
 
     if (ivIndex + 1 < config.interviewItems.length) {
       setIvIndex((i) => i + 1)

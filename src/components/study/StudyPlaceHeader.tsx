@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   BookOpen,
   CalendarDays,
@@ -16,7 +17,7 @@ import {
 import type { CefrLevel } from '../../types/cefr'
 import { XP_REWARDS } from '../../utils/xpCalculation'
 import { exchangeXpForBoost } from '../../utils/studentXp'
-import CefrLevelBadge from '../profile/CefrLevelBadge'
+import CefrRankHint from '../profile/CefrRankHint'
 import NotificationBell from '../shared/NotificationBell'
 import ProgressGuide from './ProgressGuide'
 
@@ -36,6 +37,7 @@ export default function StudyPlaceHeader({
   boostCount = 0,
   boostedToday = false,
 }: StudyPlaceHeaderProps) {
+  const navigate = useNavigate()
   const [guide, setGuide] = useState<'xp' | 'boost' | null>(null)
   const [exchanging, setExchanging] = useState(false)
   const [exchangeError, setExchangeError] = useState('')
@@ -75,10 +77,18 @@ export default function StudyPlaceHeader({
         <h1 className="truncate text-[15px] font-semibold tracking-tight text-slate-900 sm:text-lg">
           {fullName}
         </h1>
-        {cefrLevel ? <CefrLevelBadge level={cefrLevel} size="sm" /> : null}
+        <CefrRankHint
+          level={cefrLevel}
+          size="sm"
+          canTakePlacement={!cefrLevel}
+          onTakePlacement={() =>
+            navigate('/placement', { state: { returnTo: '/study' } })
+          }
+        />
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+      <div id="study-music-reopen" className="flex items-center empty:hidden" />
       <div
         ref={clusterRef}
         className="relative inline-flex items-center rounded-full border border-slate-200/80 bg-white/70 px-1 py-0.5 shadow-sm dark:border-white/10 dark:bg-white/5"

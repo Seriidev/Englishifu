@@ -6,8 +6,6 @@ import {
   HiOutlineBars3,
   HiOutlineBookOpen,
   HiOutlineChartBarSquare,
-  HiOutlineCheckBadge,
-  HiOutlineCheckCircle,
   HiOutlineClipboardDocumentCheck,
   HiOutlineClipboardDocumentList,
   HiOutlineEllipsisHorizontal,
@@ -92,18 +90,6 @@ const SECONDARY: SidebarItem[] = [
     match: (p) => p.startsWith('/study/level-test'),
   },
   { icon: HiOutlineTrophy, label: 'Badges', path: '/study/badges' },
-  {
-    icon: HiOutlineCheckBadge,
-    label: 'Certificates',
-    path: '/study/certificates',
-    match: (p) => p.startsWith('/study/certificates'),
-  },
-  {
-    icon: HiOutlineCheckCircle,
-    label: 'My bookings',
-    path: '/study/bookings',
-    match: (p) => p.startsWith('/study/bookings'),
-  },
 ]
 
 function isItemActive(item: SidebarItem, pathname: string) {
@@ -206,7 +192,11 @@ export default function StudySidebar({
         >
           <HiOutlineBars3 className="h-6 w-6" aria-hidden />
         </button>
-        <span className={labelClass(collapsed)}>
+        <span
+          className={`min-w-0 overflow-hidden transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            collapsed ? 'max-w-0 opacity-0' : 'max-w-[9.5rem] opacity-100'
+          }`}
+        >
           <StudyPlaceLogo />
         </span>
       </div>

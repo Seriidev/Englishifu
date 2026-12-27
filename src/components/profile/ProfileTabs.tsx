@@ -1,4 +1,4 @@
-export type ProfileTabId = 'learning' | 'account'
+export type ProfileTabId = 'learning' | 'bookings' | 'account'
 
 interface TabDef {
   id: ProfileTabId
@@ -9,15 +9,18 @@ interface ProfileTabsProps {
   active: ProfileTabId
   onChange: (id: ProfileTabId) => void
   showAccount?: boolean
+  showBookings?: boolean
 }
 
 export default function ProfileTabs({
   active,
   onChange,
   showAccount = false,
+  showBookings = false,
 }: ProfileTabsProps) {
   const tabs: TabDef[] = [
     { id: 'learning', label: 'Learning Progress' },
+    ...(showBookings ? [{ id: 'bookings' as const, label: 'My bookings' }] : []),
     ...(showAccount ? [{ id: 'account' as const, label: 'Account' }] : []),
   ]
 

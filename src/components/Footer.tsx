@@ -15,21 +15,51 @@ function SocialIcon({ label, children }: { label: string; children: ReactNode })
   )
 }
 
+const FOOTER_LINKS: Record<string, string> = {
+  'footer.link.help': '/help',
+  'footer.link.support': '/support',
+  'footer.link.pricing': '/pricing',
+  'footer.link.guide': '/student-guide',
+  'footer.link.story': '/story',
+  'footer.link.careers': '/careers',
+  'footer.link.partners': '/partners',
+  'footer.link.blog': '/blog',
+  'footer.link.start': '/getting-started',
+  'footer.link.toefl': '/toefl-prep',
+  'footer.link.matching': '/tutor-matching',
+  'footer.link.payments': '/payments',
+}
+
 export default function Footer() {
   const { t } = useLanguage()
 
   const columns = [
     {
       title: t('footer.support'),
-      links: ['Help Center', 'Contact Support', 'Pricing Plans', 'Student Guide'],
+      links: [
+        'footer.link.help',
+        'footer.link.support',
+        'footer.link.pricing',
+        'footer.link.guide',
+      ],
     },
     {
       title: t('footer.about'),
-      links: ['Our Story', 'Careers', 'Partners', 'Blog'],
+      links: [
+        'footer.link.story',
+        'footer.link.careers',
+        'footer.link.partners',
+        'footer.link.blog',
+      ],
     },
     {
       title: t('footer.faq'),
-      links: ['Getting Started', 'TOEFL Preparation', 'Tutor Matching', 'Payments'],
+      links: [
+        'footer.link.start',
+        'footer.link.toefl',
+        'footer.link.matching',
+        'footer.link.payments',
+      ],
     },
   ]
 
@@ -71,10 +101,10 @@ export default function Footer() {
                   {col.links.map((link) => (
                     <li key={link}>
                       <Link
-                        to="/start"
+                        to={FOOTER_LINKS[link] ?? '/help'}
                         className="text-sm text-white/60 transition hover:text-white"
                       >
-                        {link}
+                        {t(link)}
                       </Link>
                     </li>
                   ))}
@@ -85,7 +115,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm text-white/50 sm:flex-row">
-          <p>© 2026 EnglishCore. All rights reserved.</p>
+          <p>{t('footer.rights')}</p>
           <Link to="/privacy" className="transition hover:text-white">
             {t('footer.privacy')}
           </Link>

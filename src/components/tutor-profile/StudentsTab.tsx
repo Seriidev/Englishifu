@@ -8,7 +8,7 @@ import { fetchTutorStudents } from '../../utils/adminApi'
 import { syncApiSession } from '../../utils/bookingApi'
 import { sendStudentBoost } from '../../utils/studentXp'
 import { useAuth } from '../../auth/AuthContext'
-import CefrLevelBadge from '../profile/CefrLevelBadge'
+import CefrRankHint from '../profile/CefrRankHint'
 
 interface StudentsTabProps {
   tutorId: string
@@ -111,7 +111,7 @@ export default function StudentsTab({ tutorId }: StudentsTabProps) {
   return (
     <div className="space-y-2">
       <p className="text-sm text-slate-500">
-        Boost once a day, whenever you want. Boost does not add XP.
+        Boost once a day, whenever you want. Boost does not add Stars.
       </p>
       {error ? (
         <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -146,12 +146,10 @@ export default function StudentsTab({ tutorId }: StudentsTabProps) {
                 >
                   {student.fullName}
                 </Link>
-                {student.cefrLevel ? (
-                  <CefrLevelBadge level={student.cefrLevel} size="sm" />
-                ) : null}
+                <CefrRankHint level={student.cefrLevel} size="sm" />
               </div>
               <p className="text-xs text-slate-400">
-                {student.lessonsCompleted} lessons · {student.xp} XP
+                {student.lessonsCompleted} lessons · {student.xp} Stars
               </p>
             </div>
           </div>

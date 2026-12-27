@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { HiOutlineBars3, HiOutlineXMark } from 'react-icons/hi2'
 import StudySidebar from './StudySidebar'
 import StudyPlaceHeader from './StudyPlaceHeader'
+import StudyMusicPlayer from './StudyMusicPlayer'
 import { useAuth } from '../../auth/AuthContext'
 import { useTheme } from '../../theme/ThemeContext'
 import { syncApiSession } from '../../utils/bookingApi'
@@ -174,6 +175,7 @@ export default function StudyPlaceLayout() {
               dailyBonusClaimedToday={dailyBonusClaimedToday}
             />
           </div>
+          <StudyMusicPlayer />
         </header>
 
         <div className="mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-x-clip px-3 py-5 sm:px-6 sm:py-8">

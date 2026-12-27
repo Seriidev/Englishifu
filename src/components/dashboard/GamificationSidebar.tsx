@@ -60,7 +60,7 @@ export default function GamificationSidebar({
         <div className="mt-5">
           <div className="mb-2 flex items-end justify-between">
             <p className="text-2xl font-bold text-ink">Lvl {gamification.level}</p>
-            <p className="text-xs font-medium text-muted">Level XP</p>
+            <p className="text-xs font-medium text-muted">Level Stars</p>
           </div>
           <LevelProgressBar
             current={gamification.currentXP}
@@ -95,7 +95,7 @@ export default function GamificationSidebar({
         </p>
         <p className="mt-2 inline-flex items-center gap-1.5 text-xl font-bold text-ink">
           <Sparkles className="h-5 w-5 text-brand" aria-hidden />
-          +5 XP
+          +5 Stars
         </p>
         <p className="mt-1 text-sm text-muted">
           Claimed automatically once a day when you open Study Place. Miss a day

@@ -4,6 +4,7 @@ import {
   HiOutlineChevronRight,
 } from 'react-icons/hi2'
 import { useAuth } from '../auth/AuthContext'
+import SectionTitleHint from '../components/study/SectionTitleHint'
 import LibraryBookCard from '../components/study/library/LibraryBookCard'
 import LibraryFilterMenu, {
   FilterScrollRow,
@@ -105,9 +106,10 @@ export default function StudyLibraryPage() {
   return (
     <section className="space-y-4" aria-busy={loading}>
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
-          Library
-        </h2>
+        <SectionTitleHint
+          title="Library"
+          hint="Read books by level and topic, search the catalog, and save favorites to My books."
+        />
         <button
           type="button"
           onClick={() => setMyBooksOnly((value) => !value)}

@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import r_admin_consultation_requests from './_routes/admin/consultation-requests.js'
+import r_auth_resend_verification from './_routes/auth/resend-verification.js'
 import r_tutors_submit_for_review from './_routes/tutors/submit-for-review.js'
 import r_notifications_mark_read from './_routes/notifications/mark-read.js'
 import r_speaking_club_requests from './_routes/speaking-club/requests.js'
@@ -7,15 +8,15 @@ import r_speaking_club_sessions_index from './_routes/speaking-club/sessions/ind
 import r_consultation_requests from './_routes/consultation-requests.js'
 import r_admin_pending_tutors from './_routes/admin/pending-tutors.js'
 import r_admin_student_boosts from './_routes/admin/student-boosts.js'
+import r_auth_forgot_password from './_routes/auth/forgot-password.js'
+import r_students_badge_stats from './_routes/students/badge-stats.js'
 import r_students_leaderboard from './_routes/students/leaderboard.js'
 import r_admin_speaking_club from './_routes/admin/speaking-club.js'
 import r_auth_reset_password from './_routes/auth/reset-password.js'
-import r_auth_forgot_password from './_routes/auth/forgot-password.js'
-import r_auth_verify_email from './_routes/auth/verify-email.js'
-import r_auth_resend_verification from './_routes/auth/resend-verification.js'
 import r_admin_send_message from './_routes/admin/send-message.js'
 import r_tutor_availability_index from './_routes/tutor-availability/index.js'
 import r_admin_assignments from './_routes/admin/assignments.js'
+import r_auth_verify_email from './_routes/auth/verify-email.js'
 import r_admin_analytics from './_routes/admin/analytics.js'
 import r_admin_referrals from './_routes/admin/referrals.js'
 import r_admin_overview from './_routes/admin/overview.js'
@@ -32,10 +33,12 @@ import r_test_feedback from './_routes/test-feedback.js'
 import r_tutors_resume from './_routes/tutors/resume.js'
 import r_admin_tutors_index from './_routes/admin/tutors/index.js'
 import r_auth_session from './_routes/auth/session.js'
+import r_explain_word from './_routes/explain-word.js'
 import r_meet_invites_index from './_routes/meet-invites/index.js'
 import r_referrals_me from './_routes/referrals/me.js'
 import r_test_results from './_routes/test-results.js'
 import r_admin_login from './_routes/admin/login.js'
+import r_admin_music_index from './_routes/admin/music/index.js'
 import r_assignments_index from './_routes/assignments/index.js'
 import r_auth_logout from './_routes/auth/logout.js'
 import r_students_xp from './_routes/students/xp.js'
@@ -45,11 +48,13 @@ import r_auth_login from './_routes/auth/login.js'
 import r_transcribe from './_routes/transcribe.js'
 import r_tutors_me from './_routes/tutors/me.js'
 import r_bookings_index from './_routes/bookings/index.js'
+import r_gutendex from './_routes/gutendex.js'
 import r_auth_me from './_routes/auth/me.js'
 import r_banners from './_routes/banners.js'
 import r_library from './_routes/library.js'
 import r_reviews_index from './_routes/reviews/index.js'
 import r_tutors_index from './_routes/tutors/index.js'
+import r_music from './_routes/music.js'
 import r_news from './_routes/news.js'
 import r_tts from './_routes/tts.js'
 import r_speaking_club_sessions_id_join from './_routes/speaking-club/sessions/[id]/join.js'
@@ -67,6 +72,7 @@ import r_admin_library_id from './_routes/admin/library/[id].js'
 import r_tutors_id_follow from './_routes/tutors/[id]/follow.js'
 import r_admin_tutors_id from './_routes/admin/tutors/[id].js'
 import r_tutors_id_stats from './_routes/tutors/[id]/stats.js'
+import r_admin_music_id from './_routes/admin/music/[id].js'
 import r_admin_users_id from './_routes/admin/users/[id].js'
 import r_assignments_id from './_routes/assignments/[id].js'
 import r_library_pdf_id from './_routes/library-pdf/[id].js'
@@ -82,6 +88,7 @@ type ApiHandler = (
 
 const routes: { re: RegExp; keys: string[]; handler: ApiHandler }[] = [
   { re: new RegExp("^/api/admin/consultation-requests/?$"), keys: [], handler: r_admin_consultation_requests },
+  { re: new RegExp("^/api/auth/resend-verification/?$"), keys: [], handler: r_auth_resend_verification },
   { re: new RegExp("^/api/tutors/submit-for-review/?$"), keys: [], handler: r_tutors_submit_for_review },
   { re: new RegExp("^/api/notifications/mark-read/?$"), keys: [], handler: r_notifications_mark_read },
   { re: new RegExp("^/api/speaking-club/requests/?$"), keys: [], handler: r_speaking_club_requests },
@@ -89,15 +96,15 @@ const routes: { re: RegExp; keys: string[]; handler: ApiHandler }[] = [
   { re: new RegExp("^/api/consultation-requests/?$"), keys: [], handler: r_consultation_requests },
   { re: new RegExp("^/api/admin/pending-tutors/?$"), keys: [], handler: r_admin_pending_tutors },
   { re: new RegExp("^/api/admin/student-boosts/?$"), keys: [], handler: r_admin_student_boosts },
+  { re: new RegExp("^/api/auth/forgot-password/?$"), keys: [], handler: r_auth_forgot_password },
+  { re: new RegExp("^/api/students/badge-stats/?$"), keys: [], handler: r_students_badge_stats },
   { re: new RegExp("^/api/students/leaderboard/?$"), keys: [], handler: r_students_leaderboard },
   { re: new RegExp("^/api/admin/speaking-club/?$"), keys: [], handler: r_admin_speaking_club },
   { re: new RegExp("^/api/auth/reset-password/?$"), keys: [], handler: r_auth_reset_password },
-  { re: new RegExp("^/api/auth/forgot-password/?$"), keys: [], handler: r_auth_forgot_password },
-  { re: new RegExp("^/api/auth/verify-email/?$"), keys: [], handler: r_auth_verify_email },
-  { re: new RegExp("^/api/auth/resend-verification/?$"), keys: [], handler: r_auth_resend_verification },
   { re: new RegExp("^/api/admin/send-message/?$"), keys: [], handler: r_admin_send_message },
   { re: new RegExp("^/api/tutor-availability/?$"), keys: [], handler: r_tutor_availability_index },
   { re: new RegExp("^/api/admin/assignments/?$"), keys: [], handler: r_admin_assignments },
+  { re: new RegExp("^/api/auth/verify-email/?$"), keys: [], handler: r_auth_verify_email },
   { re: new RegExp("^/api/admin/analytics/?$"), keys: [], handler: r_admin_analytics },
   { re: new RegExp("^/api/admin/referrals/?$"), keys: [], handler: r_admin_referrals },
   { re: new RegExp("^/api/admin/overview/?$"), keys: [], handler: r_admin_overview },
@@ -114,10 +121,12 @@ const routes: { re: RegExp; keys: string[]; handler: ApiHandler }[] = [
   { re: new RegExp("^/api/tutors/resume/?$"), keys: [], handler: r_tutors_resume },
   { re: new RegExp("^/api/admin/tutors/?$"), keys: [], handler: r_admin_tutors_index },
   { re: new RegExp("^/api/auth/session/?$"), keys: [], handler: r_auth_session },
+  { re: new RegExp("^/api/explain-word/?$"), keys: [], handler: r_explain_word },
   { re: new RegExp("^/api/meet-invites/?$"), keys: [], handler: r_meet_invites_index },
   { re: new RegExp("^/api/referrals/me/?$"), keys: [], handler: r_referrals_me },
   { re: new RegExp("^/api/test-results/?$"), keys: [], handler: r_test_results },
   { re: new RegExp("^/api/admin/login/?$"), keys: [], handler: r_admin_login },
+  { re: new RegExp("^/api/admin/music/?$"), keys: [], handler: r_admin_music_index },
   { re: new RegExp("^/api/assignments/?$"), keys: [], handler: r_assignments_index },
   { re: new RegExp("^/api/auth/logout/?$"), keys: [], handler: r_auth_logout },
   { re: new RegExp("^/api/students/xp/?$"), keys: [], handler: r_students_xp },
@@ -127,11 +136,13 @@ const routes: { re: RegExp; keys: string[]; handler: ApiHandler }[] = [
   { re: new RegExp("^/api/transcribe/?$"), keys: [], handler: r_transcribe },
   { re: new RegExp("^/api/tutors/me/?$"), keys: [], handler: r_tutors_me },
   { re: new RegExp("^/api/bookings/?$"), keys: [], handler: r_bookings_index },
+  { re: new RegExp("^/api/gutendex/?$"), keys: [], handler: r_gutendex },
   { re: new RegExp("^/api/auth/me/?$"), keys: [], handler: r_auth_me },
   { re: new RegExp("^/api/banners/?$"), keys: [], handler: r_banners },
   { re: new RegExp("^/api/library/?$"), keys: [], handler: r_library },
   { re: new RegExp("^/api/reviews/?$"), keys: [], handler: r_reviews_index },
   { re: new RegExp("^/api/tutors/?$"), keys: [], handler: r_tutors_index },
+  { re: new RegExp("^/api/music/?$"), keys: [], handler: r_music },
   { re: new RegExp("^/api/news/?$"), keys: [], handler: r_news },
   { re: new RegExp("^/api/tts/?$"), keys: [], handler: r_tts },
   { re: new RegExp("^/api/speaking-club/sessions/([^/]+)/join/?$"), keys: ["id"], handler: r_speaking_club_sessions_id_join },
@@ -149,6 +160,7 @@ const routes: { re: RegExp; keys: string[]; handler: ApiHandler }[] = [
   { re: new RegExp("^/api/tutors/([^/]+)/follow/?$"), keys: ["id"], handler: r_tutors_id_follow },
   { re: new RegExp("^/api/admin/tutors/([^/]+)/?$"), keys: ["id"], handler: r_admin_tutors_id },
   { re: new RegExp("^/api/tutors/([^/]+)/stats/?$"), keys: ["id"], handler: r_tutors_id_stats },
+  { re: new RegExp("^/api/admin/music/([^/]+)/?$"), keys: ["id"], handler: r_admin_music_id },
   { re: new RegExp("^/api/admin/users/([^/]+)/?$"), keys: ["id"], handler: r_admin_users_id },
   { re: new RegExp("^/api/assignments/([^/]+)/?$"), keys: ["id"], handler: r_assignments_id },
   { re: new RegExp("^/api/library-pdf/([^/]+)/?$"), keys: ["id"], handler: r_library_pdf_id },

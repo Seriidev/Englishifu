@@ -10,6 +10,7 @@ import {
   LogOut,
   Mail,
   Mic,
+  Music,
   Newspaper,
   Send,
   UserCheck,
@@ -32,6 +33,7 @@ export const ADMIN_NAV: {
   { icon: ListTodo, label: 'Tasks', path: '/admin/tasks' },
   { icon: Image, label: 'Banners', path: '/admin/banners' },
   { icon: BookOpen, label: 'Books', path: '/admin/books' },
+  { icon: Music, label: 'Music', path: '/admin/music' },
   { icon: Gift, label: 'Referrals', path: '/admin/referrals' },
   { icon: Newspaper, label: 'News', path: '/admin/news' },
   { icon: Mic, label: 'Speaking Club', path: '/admin/speaking-club' },
@@ -67,8 +69,8 @@ export default function AdminSidebar({
             <HiOutlineBars3 className="h-6 w-6" aria-hidden />
           </button>
         ) : null}
-        <p className="min-w-0 text-xl font-bold tracking-tight text-zinc-950">
-          <BrandMark />
+        <p className="min-w-0">
+          <BrandMark compact />
         </p>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4">

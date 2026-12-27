@@ -5,8 +5,8 @@ export const LANG_STORAGE_KEY = 'englishifu_lang_v2'
 
 export const LANG_OPTIONS: { code: LangCode; label: string }[] = [
   { code: 'en', label: 'EN' },
-  { code: 'ru', label: 'RU' },
-  { code: 'tm', label: 'TM' },
+  { code: 'ru', label: 'RUS' },
+  { code: 'tm', label: 'TKM' },
 ]
 
 type Dict = Record<string, string>
@@ -21,6 +21,9 @@ const en: Dict = {
   'nav.login': 'Log in',
   'nav.signUp': 'Sign up',
   'nav.profile': 'Profile',
+  'nav.openMenu': 'Open menu',
+  'nav.closeMenu': 'Close menu',
+  'nav.scrollTop': 'Scroll to top',
 
   'placement.ctaTitle': 'Find your level',
   'placement.ctaBody':
@@ -33,6 +36,17 @@ const en: Dict = {
   'placement.introBody':
     '50 grammar and vocabulary questions. No time limit per question. You can go back and change answers before submitting. No registration required.',
   'placement.introNote': 'Test questions are always in English.',
+  'placement.statTime': '≈ 5 min',
+  'placement.statTimeHint': 'to complete',
+  'placement.statQuestions': '50 questions',
+  'placement.statQuestionsHint': 'grammar & vocabulary',
+  'placement.statResults': 'Instant results',
+  'placement.statResultsHint': 'with CEFR level',
+  'placement.startTest': 'Start Test',
+  'placement.currentLevel': 'Your current level',
+  'placement.levelMeta':
+    'No time limit. You can go back and change answers before you submit.',
+  'placement.levelRange': 'Your result is a CEFR level from A1 to C2.',
   'placement.bullet1': '50 multiple-choice questions',
   'placement.bullet2': 'About 5–7 minutes — work at your own pace',
   'placement.bullet3': 'Instant CEFR result (A1–C2) with a personalized next step',
@@ -132,6 +146,7 @@ const en: Dict = {
     'Essay preparation plus reading, listening, and speaking practice for the TOEFL Preparation. Study with tutors and speaking clubs when you want a higher score.',
   'hero.ctaPrimary': "Let's go!",
   'hero.ctaDemo': 'Demo Test',
+  'hero.srTitle': 'TOEFL preparation and essay practice',
   'hero.statTutors': 'Expert Tutors',
   'hero.statStudents': 'Students',
   'hero.statRating': 'Rating',
@@ -159,6 +174,18 @@ const en: Dict = {
   'teachers.viewAll': 'View All Teachers',
   'teachers.prev': 'Previous teachers',
   'teachers.next': 'Next teachers',
+  'teachers.t1.bio':
+    'TOEFL Preparation Reading coach with a practice-first method and clear score strategies.',
+  'teachers.t1.badge': '180+ lessons',
+  'teachers.t2.bio':
+    'Speaking coach helping students sound natural, confident, and exam-ready.',
+  'teachers.t2.badge': '220+ lessons',
+  'teachers.t3.bio':
+    'Fluency trainer for Speaking Club and TOEFL Preparation Interview-style practice.',
+  'teachers.t3.badge': '310+ lessons',
+  'teachers.t4.bio':
+    'Academic Writing mentor for emails, essays, and discussion tasks.',
+  'teachers.t4.badge': '95+ lessons',
 
   'club.title': 'Upcoming Speaking Clubs',
   'club.viewAll': 'View all meetings',
@@ -169,6 +196,17 @@ const en: Dict = {
   'club.smallBody':
     'Practice real conversation in small groups and build fluency with guided sessions.',
   'club.bookMeeting': 'Book a meeting',
+  'club.topic': 'Topic',
+  'club.speaker': 'Speaker',
+  'club.group.elementary': 'Elementary Group',
+  'club.group.intermediate': 'Intermediate Group',
+  'club.group.advanced': 'Advanced Group',
+  'club.topic.trip': 'My trip',
+  'club.topic.travel': 'Travel stories',
+  'club.topic.work': 'Work and study',
+  'club.image.table': 'Students collaborating around a table',
+  'club.image.friends': 'Group of friends talking and practicing English',
+  'club.image.meeting': 'People discussing in a casual meeting',
 
   'toeflSim.title': 'Free TOEFL Preparation',
   'toeflSim.b1': 'Real TOEFL Preparation questions',
@@ -179,6 +217,9 @@ const en: Dict = {
   'toeflSim.noReg': 'No registration required',
   'toeflSim.triedOne': ' person tried',
   'toeflSim.triedMany': ' people tried',
+  'toeflSim.questionMeta': 'Reading · Question 3/10',
+  'toeflSim.essay': 'Essay preparation',
+  'toeflSim.practiceNav': 'TOEFL Preparation practice',
 
   'results.eyebrow': 'Real Results',
   'results.m1.title': 'Speak With Confidence',
@@ -222,6 +263,24 @@ const en: Dict = {
   'contact.badgeResponse': 'Response in 30 min',
   'contact.badgeRating': '4.9 Rating',
   'contact.badgeTutors': '100+ Tutors',
+  'contact.eyebrow': 'Connect With Us',
+  'contact.placeholderName': 'Your full name',
+  'contact.placeholderEmail': 'you@email.com',
+  'contact.placeholderPhone': '+1 555 000 0000',
+  'contact.placeholderScore': 'e.g. 100+',
+  'contact.placeholderGoal': 'Select your goal',
+  'contact.placeholderMessage':
+    'Tell us about your goals, timeline, or questions…',
+  'contact.goal.toefl': 'TOEFL Preparation',
+  'contact.goal.speaking': 'Speaking',
+  'contact.goal.ielts': 'IELTS',
+  'contact.goal.general': 'General English',
+  'contact.chooseGoal': 'Choose a goal',
+  'contact.sending': 'Sending…',
+  'contact.sent': 'Request sent',
+  'contact.submitError': 'Could not submit',
+  'contact.help': 'Need immediate help?',
+  'contact.students': '2500+ students',
 
   'footer.tagline':
     'Learn. Practice. Achieve. Your partner for English fluency and TOEFL Preparation success.',
@@ -229,10 +288,88 @@ const en: Dict = {
   'footer.about': 'About Us',
   'footer.faq': 'FAQ',
   'footer.privacy': 'Privacy Policy',
+  'footer.rights': '© 2026 EnglishCore. All rights reserved.',
+  'footer.link.help': 'Help Center',
+  'footer.link.support': 'Contact Support',
+  'footer.link.pricing': 'Pricing Plans',
+  'footer.link.guide': 'Student Guide',
+  'footer.link.story': 'Our Story',
+  'footer.link.careers': 'Careers',
+  'footer.link.partners': 'Partners',
+  'footer.link.blog': 'Blog',
+  'footer.link.start': 'Getting Started',
+  'footer.link.toefl': 'TOEFL Preparation',
+  'footer.link.matching': 'Tutor Matching',
+  'footer.link.payments': 'Payments',
 
   'fullTest.eyebrow': 'Full exam',
   'fullTest.title': 'Full Test Simulation',
   'fullTest.start': 'Start Full Test',
+
+  'results.weakTitle': 'Where you are weak',
+  'results.weakBody': 'These sections scored below band 4. Start the roadmap with the lowest one.',
+  'results.weakNone': 'No section is below band 4. Keep the stronger skills sharp and still follow the plan.',
+  'results.roadmapTitle': 'Your study roadmap',
+  'results.roadmapBody':
+    'A full plan based on this test and the practice Englishcore already has: skill sections, vocabulary, library, speaking club, essay coach, and tutors.',
+  'results.openStep': 'Open',
+  'results.registerHint': 'Create a free student account to keep this plan, vocabulary, library, essay coach, speaking club, and tutors.',
+  'results.register': 'Register',
+  'results.downloadPdf': 'Download PDF results',
+  'results.openStudy': 'Open Study Place',
+  'results.retake': 'Retake Test',
+  'results.login': 'I already have an account',
+
+  'roadmap.practice.reading.title': 'Rebuild Reading',
+  'roadmap.practice.reading.body':
+    'Reading is at band {band}. Practice complete-the-words, daily-life texts, and academic passages on the Reading page.',
+  'roadmap.practice.listening.title': 'Rebuild Listening',
+  'roadmap.practice.listening.body':
+    'Listening is at band {band}. Use the Listening library: choose the reply, conversations, announcements, and academic talks.',
+  'roadmap.practice.speaking.title': 'Rebuild Speaking',
+  'roadmap.practice.speaking.body':
+    'Speaking is at band {band}. Repeat sentences, then answer interview questions out loud on the Speaking page.',
+  'roadmap.practice.writing.title': 'Rebuild Writing',
+  'roadmap.practice.writing.body':
+    'Writing is at band {band}. Practice build-a-sentence, emails, and academic discussion on the Writing page.',
+  'roadmap.gap.title': 'Fix the weakest skill',
+  'roadmap.gap.body':
+    'The lowest measured skill is {area} ({value}). Drill that question or task type before the next full test.',
+  'roadmap.vocab.title': 'Daily vocabulary',
+  'roadmap.vocab.body':
+    'Open Vocabulary in Study Place and learn a short set every day. Stronger words lift Reading, Listening, Speaking, and Writing together.',
+  'roadmap.vocab.body.guest':
+    'Register, then open Vocabulary in Study Place. A short daily set lifts every section of the next test.',
+  'roadmap.library.title': 'Read in the Library',
+  'roadmap.library.body':
+    'Open Library in Study Place and read a short book or article. This builds speed and the academic vocabulary TOEFL reading needs.',
+  'roadmap.library.body.guest':
+    'Register, then read in the Study Place Library. Regular reading is the fastest way to raise Reading and vocabulary.',
+  'roadmap.club.title': 'Speak in Speaking Club',
+  'roadmap.club.body':
+    'Join a Speaking Club session in Study Place. Live conversation trains fluency that the speaking tasks measure.',
+  'roadmap.club.body.guest':
+    'Register, then join Speaking Club in Study Place. Live practice is the next step after the Speaking section.',
+  'roadmap.essay.title': 'Write with the Essay coach',
+  'roadmap.essay.body':
+    'Open Essay in Study Place, submit a text, and use the coach notes on grammar, vocabulary, and organization.',
+  'roadmap.essay.body.guest':
+    'Register, then use Essay in Study Place. The coach shows where the writing is weak after each check.',
+  'roadmap.tutor.title': 'Work with a tutor',
+  'roadmap.tutor.body':
+    'Open Find a tutor in Study Place and book a lesson on the weakest section. A tutor can correct the same gaps this test found.',
+  'roadmap.tutor.body.guest':
+    'Register, then find a tutor in Study Place and book a lesson on the weakest section.',
+  'roadmap.retake.title': 'Retake the full test',
+  'roadmap.retake.body':
+    'After two weeks of this plan, take the full test again and compare the new weak areas with this report.',
+
+  'lang.open': 'Language',
+  'lang.title': 'Language',
+  'lang.countryTitle': 'Language of your country',
+  'lang.countryBody': 'Choose your country and set the site language that matches it.',
+  'lang.countryMaps': 'This country uses {lang}.',
+  'lang.set': 'Set language',
 }
 
 const ru: Dict = {
@@ -241,15 +378,18 @@ const ru: Dict = {
   'nav.speakingClub': 'Speaking Club',
   'nav.toefl': 'TOEFL Preparation',
   'nav.contacts': 'Контакты',
-  'nav.startLearning': 'Start',
+  'nav.startLearning': 'Начать',
   'nav.login': 'Войти',
   'nav.signUp': 'Регистрация',
   'nav.profile': 'Профиль',
+  'nav.openMenu': 'Открыть меню',
+  'nav.closeMenu': 'Закрыть меню',
+  'nav.scrollTop': 'Наверх',
 
   'placement.ctaTitle': 'Узнай свой уровень',
   'placement.ctaBody':
     'Пройди короткий тест, чтобы понять текущий уровень и выбрать подходящую программу.',
-  'placement.ctaButton': 'Check my level',
+  'placement.ctaButton': 'Проверить уровень',
   'placement.ctaMeta': 'Без регистрации · ~5 мин',
 
   'placement.introTitle': 'Тест на уровень английского',
@@ -257,6 +397,17 @@ const ru: Dict = {
   'placement.introBody':
     '50 вопросов по грамматике и лексике. Без лимита времени на вопрос. Можно возвращаться назад. Регистрация не нужна.',
   'placement.introNote': 'Сами вопросы теста всегда на английском.',
+  'placement.statTime': '≈ 5 мин',
+  'placement.statTimeHint': 'на прохождение',
+  'placement.statQuestions': '50 вопросов',
+  'placement.statQuestionsHint': 'грамматика и лексика',
+  'placement.statResults': 'Сразу результат',
+  'placement.statResultsHint': 'с уровнем CEFR',
+  'placement.startTest': 'Начать тест',
+  'placement.currentLevel': 'Твой текущий уровень',
+  'placement.levelMeta':
+    'Без лимита времени. Можно вернуться и изменить ответы до отправки.',
+  'placement.levelRange': 'Результат — уровень CEFR от A1 до C2.',
   'placement.bullet1': '50 вопросов с вариантами ответа',
   'placement.bullet2': 'Около 5–7 минут — в своём темпе',
   'placement.bullet3': 'Мгновенный результат CEFR (A1–C2) и следующий шаг',
@@ -355,7 +506,8 @@ const ru: Dict = {
   'hero.body':
     'Занимайся с личными преподавателями, готовься к TOEFL Preparation уверенно и развивай живую речь в speaking clubs — всё на одной платформе.',
   'hero.ctaPrimary': 'Поехали!',
-  'hero.ctaDemo': 'Demo Test',
+  'hero.ctaDemo': 'Демо-тест',
+  'hero.srTitle': 'Подготовка к TOEFL и практика эссе',
   'hero.statTutors': 'Преподаватели',
   'hero.statStudents': 'Студенты',
   'hero.statRating': 'Рейтинг',
@@ -383,6 +535,18 @@ const ru: Dict = {
   'teachers.viewAll': 'Все преподаватели',
   'teachers.prev': 'Предыдущие преподаватели',
   'teachers.next': 'Следующие преподаватели',
+  'teachers.t1.bio':
+    'Коуч Reading для TOEFL Preparation: практика и понятные стратегии балла.',
+  'teachers.t1.badge': '180+ уроков',
+  'teachers.t2.bio':
+    'Коуч Speaking: помогает звучать естественно, уверенно и быть готовым к экзамену.',
+  'teachers.t2.badge': '220+ уроков',
+  'teachers.t3.bio':
+    'Тренер fluency для Speaking Club и практики Interview в TOEFL Preparation.',
+  'teachers.t3.badge': '310+ уроков',
+  'teachers.t4.bio':
+    'Наставник Academic Writing: письма, эссе и задания discussion.',
+  'teachers.t4.badge': '95+ уроков',
 
   'club.title': 'Ближайшие Speaking Clubs',
   'club.viewAll': 'Все встречи',
@@ -393,6 +557,17 @@ const ru: Dict = {
   'club.smallBody':
     'Практикуй живой разговор в маленьких группах и прокачивай fluency.',
   'club.bookMeeting': 'Записаться на встречу',
+  'club.topic': 'Тема',
+  'club.speaker': 'Спикер',
+  'club.group.elementary': 'Начальная группа',
+  'club.group.intermediate': 'Средняя группа',
+  'club.group.advanced': 'Продвинутая группа',
+  'club.topic.trip': 'Моя поездка',
+  'club.topic.travel': 'Истории о путешествиях',
+  'club.topic.work': 'Работа и учёба',
+  'club.image.table': 'Студенты занимаются за столом',
+  'club.image.friends': 'Друзья разговаривают и практикуют английский',
+  'club.image.meeting': 'Люди обсуждают тему на встрече',
 
   'toeflSim.title': 'Бесплатная симуляция TOEFL Preparation',
   'toeflSim.b1': 'Реальные типы заданий TOEFL Preparation',
@@ -403,6 +578,9 @@ const ru: Dict = {
   'toeflSim.noReg': 'Без регистрации',
   'toeflSim.triedOne': ' человек пробовал',
   'toeflSim.triedMany': ' человек пробовали',
+  'toeflSim.questionMeta': 'Reading · Вопрос 3/10',
+  'toeflSim.essay': 'Подготовка эссе',
+  'toeflSim.practiceNav': 'Практика TOEFL Preparation',
 
   'results.eyebrow': 'Реальные результаты',
   'results.m1.title': 'Говорите уверенно',
@@ -446,6 +624,24 @@ const ru: Dict = {
   'contact.badgeResponse': 'Ответ за 30 мин',
   'contact.badgeRating': 'Рейтинг 4.9',
   'contact.badgeTutors': '100+ тьюторов',
+  'contact.eyebrow': 'Свяжитесь с нами',
+  'contact.placeholderName': 'Ваше имя и фамилия',
+  'contact.placeholderEmail': 'you@email.com',
+  'contact.placeholderPhone': '+1 555 000 0000',
+  'contact.placeholderScore': 'например, 100+',
+  'contact.placeholderGoal': 'Выберите цель',
+  'contact.placeholderMessage':
+    'Расскажите о целях, сроках или вопросах…',
+  'contact.goal.toefl': 'TOEFL Preparation',
+  'contact.goal.speaking': 'Speaking',
+  'contact.goal.ielts': 'IELTS',
+  'contact.goal.general': 'Общий английский',
+  'contact.chooseGoal': 'Выберите цель',
+  'contact.sending': 'Отправка…',
+  'contact.sent': 'Заявка отправлена',
+  'contact.submitError': 'Не удалось отправить',
+  'contact.help': 'Нужна срочная помощь?',
+  'contact.students': '2500+ студентов',
 
   'footer.tagline':
     'Учись. Практикуйся. Достигай. Ваш партнёр в английском и TOEFL Preparation.',
@@ -453,10 +649,88 @@ const ru: Dict = {
   'footer.about': 'О нас',
   'footer.faq': 'FAQ',
   'footer.privacy': 'Политика конфиденциальности',
+  'footer.rights': '© 2026 EnglishCore. Все права защищены.',
+  'footer.link.help': 'Центр помощи',
+  'footer.link.support': 'Поддержка',
+  'footer.link.pricing': 'Тарифы',
+  'footer.link.guide': 'Гид студента',
+  'footer.link.story': 'Наша история',
+  'footer.link.careers': 'Карьера',
+  'footer.link.partners': 'Партнёры',
+  'footer.link.blog': 'Блог',
+  'footer.link.start': 'С чего начать',
+  'footer.link.toefl': 'TOEFL Preparation',
+  'footer.link.matching': 'Подбор преподавателя',
+  'footer.link.payments': 'Оплата',
 
   'fullTest.eyebrow': 'Полный экзамен',
   'fullTest.title': 'Полная симуляция теста',
   'fullTest.start': 'Начать полный тест',
+
+  'results.weakTitle': 'Где ты хромаешь',
+  'results.weakBody': 'Эти секции ниже band 4. Начни roadmap с самой слабой.',
+  'results.weakNone': 'Ни одна секция не ниже band 4. Держи сильные навыки и всё равно иди по плану.',
+  'results.roadmapTitle': 'Твой учебный roadmap',
+  'results.roadmapBody':
+    'Полный план по этому тесту и тому, что уже есть в Englishcore: секции, vocabulary, library, speaking club, essay coach и тьюторы.',
+  'results.openStep': 'Открыть',
+  'results.registerHint': 'Создай бесплатный аккаунт студента, чтобы сохранить план, vocabulary, library, essay coach, speaking club и тьюторов.',
+  'results.register': 'Зарегистрироваться',
+  'results.downloadPdf': 'Скачать PDF с результатами',
+  'results.openStudy': 'Открыть Study Place',
+  'results.retake': 'Пройти тест снова',
+  'results.login': 'У меня уже есть аккаунт',
+
+  'roadmap.practice.reading.title': 'Подтянуть Reading',
+  'roadmap.practice.reading.body':
+    'Reading сейчас на band {band}. Тренируй complete-the-words, бытовые тексты и academic passages на странице Reading.',
+  'roadmap.practice.listening.title': 'Подтянуть Listening',
+  'roadmap.practice.listening.body':
+    'Listening сейчас на band {band}. Открой библиотеку Listening: ответы, диалоги, объявления и academic talks.',
+  'roadmap.practice.speaking.title': 'Подтянуть Speaking',
+  'roadmap.practice.speaking.body':
+    'Speaking сейчас на band {band}. Повторяй фразы, потом отвечай на вопросы вслух на странице Speaking.',
+  'roadmap.practice.writing.title': 'Подтянуть Writing',
+  'roadmap.practice.writing.body':
+    'Writing сейчас на band {band}. Тренируй build-a-sentence, email и academic discussion на странице Writing.',
+  'roadmap.gap.title': 'Закрыть самый слабый навык',
+  'roadmap.gap.body':
+    'Самый слабый измеренный навык: {area} ({value}). Проработай этот тип заданий до следующего полного теста.',
+  'roadmap.vocab.title': 'Слова каждый день',
+  'roadmap.vocab.body':
+    'Открой Vocabulary в Study Place и учи короткий набор каждый день. Сильные слова поднимают Reading, Listening, Speaking и Writing вместе.',
+  'roadmap.vocab.body.guest':
+    'Зарегистрируйся и открой Vocabulary в Study Place. Короткий ежедневный набор поднимает все секции следующего теста.',
+  'roadmap.library.title': 'Читать в Library',
+  'roadmap.library.body':
+    'Открой Library в Study Place и читай короткую книгу или статью. Это даёт скорость и academic vocabulary для Reading.',
+  'roadmap.library.body.guest':
+    'Зарегистрируйся и читай в Library Study Place. Регулярное чтение быстрее всего поднимает Reading и словарь.',
+  'roadmap.club.title': 'Говорить в Speaking Club',
+  'roadmap.club.body':
+    'Зайди в сессию Speaking Club в Study Place. Живой разговор тренирует fluency, которую меряют speaking-задания.',
+  'roadmap.club.body.guest':
+    'Зарегистрируйся и зайди в Speaking Club в Study Place. Живая практика — следующий шаг после секции Speaking.',
+  'roadmap.essay.title': 'Писать с Essay coach',
+  'roadmap.essay.body':
+    'Открой Essay в Study Place, отправь текст и смотри заметки coach по grammar, vocabulary и organization.',
+  'roadmap.essay.body.guest':
+    'Зарегистрируйся и используй Essay в Study Place. Coach показывает, где текст слабый после каждой проверки.',
+  'roadmap.tutor.title': 'Заниматься с тьютором',
+  'roadmap.tutor.body':
+    'Открой Find a tutor в Study Place и запишись на урок по самой слабой секции. Тьютор разберёт те же пробелы, что нашёл тест.',
+  'roadmap.tutor.body.guest':
+    'Зарегистрируйся, найди тьютора в Study Place и запишись на урок по самой слабой секции.',
+  'roadmap.retake.title': 'Снова пройти полный тест',
+  'roadmap.retake.body':
+    'Через две недели этого плана пройди полный тест ещё раз и сравни новые слабые места с этим отчётом.',
+
+  'lang.open': 'Язык',
+  'lang.title': 'Язык',
+  'lang.countryTitle': 'Язык вашей страны',
+  'lang.countryBody': 'Выбери свою страну и установи язык сайта, который ей подходит.',
+  'lang.countryMaps': 'Для этой страны ставится {lang}.',
+  'lang.set': 'Установить язык',
 }
 
 const tm: Dict = {
@@ -465,15 +739,18 @@ const tm: Dict = {
   'nav.speakingClub': 'Speaking Club',
   'nav.toefl': 'TOEFL Preparation',
   'nav.contacts': 'Habarlaşmak',
-  'nav.startLearning': 'Start',
+  'nav.startLearning': 'Başla',
   'nav.login': 'Giriş',
   'nav.signUp': 'Hasaba dur',
   'nav.profile': 'Profil',
+  'nav.openMenu': 'Menýuny aç',
+  'nav.closeMenu': 'Menýuny ýap',
+  'nav.scrollTop': 'Ýokary',
 
   'placement.ctaTitle': 'Derejäňizi anyklaň',
   'placement.ctaBody':
     'Häzirki iňlisçe derejäňizi bilmek we dogry programmasy saýlamak üçin çalt test geçiň.',
-  'placement.ctaButton': 'Check my level',
+  'placement.ctaButton': 'Derejämi barla',
   'placement.ctaMeta': 'Hasaba durmazdan · ~5 min',
 
   'placement.introTitle': 'Iňlisçe dereje testi',
@@ -481,6 +758,17 @@ const tm: Dict = {
   'placement.introBody':
     'Grammatika we leksika boýunça 50 sorag. Her soraga wagt çägi ýok. Yzyna dolanyp bolýar. Hasaba durmak hökman däl.',
   'placement.introNote': 'Testiň öz soraglary hemişe iňlis dilinde.',
+  'placement.statTime': '≈ 5 min',
+  'placement.statTimeHint': 'geçmek üçin',
+  'placement.statQuestions': '50 sorag',
+  'placement.statQuestionsHint': 'grammatika we leksika',
+  'placement.statResults': 'Derrew netije',
+  'placement.statResultsHint': 'CEFR derejesi bilen',
+  'placement.startTest': 'Teste başla',
+  'placement.currentLevel': 'Häzirki derejäň',
+  'placement.levelMeta':
+    'Wagt çägi ýok. Ibermezden ozal yzyna dolanyp jogaplary üýtgedip bolýar.',
+  'placement.levelRange': 'Netije A1-den C2-ä çenli CEFR derejesi.',
   'placement.bullet1': '50 köp wariantly sorag',
   'placement.bullet2': 'Takmynan 5–7 minut — öz tiziňizde',
   'placement.bullet3': 'Derrew CEFR netijesi (A1–C2) we indiki ädim',
@@ -579,7 +867,8 @@ const tm: Dict = {
   'hero.body':
     'Şahsy mugallymlar bilen işleň, TOEFL Preparation-a ynamly taýýarlanyn we Speaking Club-larda hakyky gepleşigi ösdüriň — hemmesi bir platformada.',
   'hero.ctaPrimary': 'Gideli!',
-  'hero.ctaDemo': 'Demo Test',
+  'hero.ctaDemo': 'Demo synag',
+  'hero.srTitle': 'TOEFL taýýarlygy we esse praktikasy',
   'hero.statTutors': 'Mugallymlar',
   'hero.statStudents': 'Talyp',
   'hero.statRating': 'Reýting',
@@ -607,6 +896,18 @@ const tm: Dict = {
   'teachers.viewAll': 'Ähli mugallymlar',
   'teachers.prev': 'Öňki mugallymlar',
   'teachers.next': 'Indiki mugallymlar',
+  'teachers.t1.bio':
+    'TOEFL Preparation Reading tälimçisi: praktika we düşnükli bal strategiýalary.',
+  'teachers.t1.badge': '180+ sapak',
+  'teachers.t2.bio':
+    'Speaking tälimçisi: tebigy, ynamly we synaga taýýar geplemäge kömek edýär.',
+  'teachers.t2.badge': '220+ sapak',
+  'teachers.t3.bio':
+    'Speaking Club we TOEFL Preparation Interview praktikasy üçin fluency tälimçisi.',
+  'teachers.t3.badge': '310+ sapak',
+  'teachers.t4.bio':
+    'Academic Writing mugallymy: hatlar, esseler we discussion ýumuşlary.',
+  'teachers.t4.badge': '95+ sapak',
 
   'club.title': 'Geljekki Speaking Club-lar',
   'club.viewAll': 'Ähli duşuşyklar',
@@ -617,6 +918,17 @@ const tm: Dict = {
   'club.smallBody':
     'Kiçi toparlarda hakyky gepleşigi öwreniň we fluencyňizi ösdüriň.',
   'club.bookMeeting': 'Duşuşyga ýazyl',
+  'club.topic': 'Tema',
+  'club.speaker': 'Spiker',
+  'club.group.elementary': 'Başlangyç topar',
+  'club.group.intermediate': 'Orta topar',
+  'club.group.advanced': 'Ösen topar',
+  'club.topic.trip': 'Meniň syýahatym',
+  'club.topic.travel': 'Syýahat hekaýalary',
+  'club.topic.work': 'Iş we okuw',
+  'club.image.table': 'Talyplar stol başynda işleýär',
+  'club.image.friends': 'Dostlar gürleşýär we iňlis dilini türgenleşýär',
+  'club.image.meeting': 'Adamlar duşuşykda pikir alyşýar',
 
   'toeflSim.title': 'Mugt TOEFL Preparation simulýasiýasy',
   'toeflSim.b1': 'Hakyky TOEFL Preparation soraglary',
@@ -627,6 +939,9 @@ const tm: Dict = {
   'toeflSim.noReg': 'Hasaba durmazdan',
   'toeflSim.triedOne': ' adam synanyşdy',
   'toeflSim.triedMany': ' adam synanyşdy',
+  'toeflSim.questionMeta': 'Reading · Sorag 3/10',
+  'toeflSim.essay': 'Esse taýýarlygy',
+  'toeflSim.practiceNav': 'TOEFL Preparation praktikasy',
 
   'results.eyebrow': 'Hakyky netijeler',
   'results.m1.title': 'Ynamly gürläň',
@@ -670,6 +985,24 @@ const tm: Dict = {
   'contact.badgeResponse': '30 minutda jogap',
   'contact.badgeRating': '4.9 reýting',
   'contact.badgeTutors': '100+ mugallym',
+  'contact.eyebrow': 'Biziň bilen habarlaşyň',
+  'contact.placeholderName': 'Doly adyňyz',
+  'contact.placeholderEmail': 'you@email.com',
+  'contact.placeholderPhone': '+1 555 000 0000',
+  'contact.placeholderScore': 'mysal üçin 100+',
+  'contact.placeholderGoal': 'Maksadyňyzy saýlaň',
+  'contact.placeholderMessage':
+    'Maksatlaryňyz, möhletiňiz ýa-da soraglaryňyz barada ýazyň…',
+  'contact.goal.toefl': 'TOEFL Preparation',
+  'contact.goal.speaking': 'Speaking',
+  'contact.goal.ielts': 'IELTS',
+  'contact.goal.general': 'Umumy iňlisçe',
+  'contact.chooseGoal': 'Maksady saýlaň',
+  'contact.sending': 'Iberilýär…',
+  'contact.sent': 'Haýyş iberildi',
+  'contact.submitError': 'Iberip bolmady',
+  'contact.help': 'Gyssagly kömek gerekmi?',
+  'contact.students': '2500+ talyp',
 
   'footer.tagline':
     'Öwren. Praktika et. Ýet. Iňlisçe we TOEFL Preparation üçin hyzmatdaşyňyz.',
@@ -677,10 +1010,88 @@ const tm: Dict = {
   'footer.about': 'Biz hakda',
   'footer.faq': 'FAQ',
   'footer.privacy': 'Gizlinlik syýasaty',
+  'footer.rights': '© 2026 EnglishCore. Ähli hukuklar goralan.',
+  'footer.link.help': 'Kömek merkezi',
+  'footer.link.support': 'Goldaw',
+  'footer.link.pricing': 'Bahalar',
+  'footer.link.guide': 'Talyp gollanmasy',
+  'footer.link.story': 'Biz hakda',
+  'footer.link.careers': 'Iş',
+  'footer.link.partners': 'Hyzmatdaşlar',
+  'footer.link.blog': 'Blog',
+  'footer.link.start': 'Nireden başlamaly',
+  'footer.link.toefl': 'TOEFL Preparation',
+  'footer.link.matching': 'Mugallym saýlamak',
+  'footer.link.payments': 'Töleg',
 
   'fullTest.eyebrow': 'Doly synag',
   'fullTest.title': 'Doly test simulýasiýasy',
   'fullTest.start': 'Doly teste başla',
+
+  'results.weakTitle': 'Nirede gowşaksyň',
+  'results.weakBody': 'Bu bölümler band 4-den pes. Roadmap-y iň pesinden başla.',
+  'results.weakNone': 'Hiç bir bölüm band 4-den pes däl. Güýçli endikleri sakla we meýilnama boýunça dowam et.',
+  'results.roadmapTitle': 'Okuw roadmap-yň',
+  'results.roadmapBody':
+    'Bu test we Englishcore-da eýýäm bar bolan praktika esasynda doly meýilnama: bölümler, vocabulary, library, speaking club, essay coach we mugallymlar.',
+  'results.openStep': 'Aç',
+  'results.registerHint': 'Meýilnamany, vocabulary, library, essay coach, speaking club we mugallymlary saklamak üçin mugt student hasaby döret.',
+  'results.register': 'Hasaba dur',
+  'results.downloadPdf': 'Netijeleri PDF görnüşinde ýükle',
+  'results.openStudy': 'Study Place-i aç',
+  'results.retake': 'Testi täzeden geç',
+  'results.login': 'Hasabym bar',
+
+  'roadmap.practice.reading.title': 'Reading-i güýçlendir',
+  'roadmap.practice.reading.body':
+    'Reading häzir band {band}. Reading sahypasynda complete-the-words, gündelik tekstler we academic passages türgenleş.',
+  'roadmap.practice.listening.title': 'Listening-i güýçlendir',
+  'roadmap.practice.listening.body':
+    'Listening häzir band {band}. Listening kitaphanasynda jogaplar, söhbetdeşlikler, bildirişler we academic talks ulan.',
+  'roadmap.practice.speaking.title': 'Speaking-i güýçlendir',
+  'roadmap.practice.speaking.body':
+    'Speaking häzir band {band}. Sözlemleri gaýtala, soň Speaking sahypasynda soraglara sesli jogap ber.',
+  'roadmap.practice.writing.title': 'Writing-i güýçlendir',
+  'roadmap.practice.writing.body':
+    'Writing häzir band {band}. Writing sahypasynda build-a-sentence, email we academic discussion türgenleş.',
+  'roadmap.gap.title': 'Iň gowşak endigi ýap',
+  'roadmap.gap.body':
+    'Iň pes ölçelen endik: {area} ({value}). Indiki doly testden öň şu görnüşi türgenleş.',
+  'roadmap.vocab.title': 'Her gün söz',
+  'roadmap.vocab.body':
+    'Study Place-de Vocabulary aç we her gün gysga toplum öwren. Güýçli sözler ähli bölümleri bilelikde ýokarlandyrýar.',
+  'roadmap.vocab.body.guest':
+    'Hasaba dur, soň Study Place-de Vocabulary aç. Gysga gündelik toplum indiki testiň ähli bölümlerini ýokarlandyrýar.',
+  'roadmap.library.title': 'Library-de oka',
+  'roadmap.library.body':
+    'Study Place-de Library aç we gysga kitap ýa-da makala oka. Bu Reading üçin tizlik we academic vocabulary berýär.',
+  'roadmap.library.body.guest':
+    'Hasaba dur, soň Study Place Library-de oka. Yzygiderli okamak Reading we söz baýlygyny iň çalt ýokarlandyrýar.',
+  'roadmap.club.title': 'Speaking Club-da geple',
+  'roadmap.club.body':
+    'Study Place-de Speaking Club sessiýasyna goşul. Janly söhbet speaking ýumuşlarynyň ölçän fluency-sini türgenleşdirýär.',
+  'roadmap.club.body.guest':
+    'Hasaba dur, soň Study Place-de Speaking Club-a goşul. Janly praktika Speaking bölüminden soňky ädimdir.',
+  'roadmap.essay.title': 'Essay coach bilen ýaz',
+  'roadmap.essay.body':
+    'Study Place-de Essay aç, tekst iber we coach-yň grammar, vocabulary we organization belliklerine seret.',
+  'roadmap.essay.body.guest':
+    'Hasaba dur, soň Study Place-de Essay ulan. Coach her barlagdan soň tekstiň nirede gowşakdygyny görkezýär.',
+  'roadmap.tutor.title': 'Mugallym bilen işle',
+  'roadmap.tutor.body':
+    'Study Place-de Find a tutor aç we iň gowşak bölüm boýunça sapak belle. Mugallym testiň tapan boşluklaryny düzedip biler.',
+  'roadmap.tutor.body.guest':
+    'Hasaba dur, Study Place-de mugallym tap we iň gowşak bölüm boýunça sapak belle.',
+  'roadmap.retake.title': 'Doly testi täzeden geç',
+  'roadmap.retake.body':
+    'Bu meýilnamanyň iki hepdesinden soň doly testi ýene geç we täze gowşak ýerleri şu hasabat bilen deňeşdir.',
+
+  'lang.open': 'Dil',
+  'lang.title': 'Dil',
+  'lang.countryTitle': 'Ýurduňyzyň dili',
+  'lang.countryBody': 'Ýurduňyzy saýlaň we oňa laýyk sahypa dilini belläň.',
+  'lang.countryMaps': 'Bu ýurt üçin {lang} goýulýar.',
+  'lang.set': 'Dili belle',
 }
 
 const dictionaries: Record<LangCode, Dict> = { en, ru, tm }

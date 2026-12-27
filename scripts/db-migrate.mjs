@@ -59,6 +59,8 @@ const files = [
   'sql/security_hardening.sql',
   'sql/assignments.sql',
   'sql/transfer_indexes.sql',
+  'sql/music_tracks.sql',
+  'sql/reviews_one_per_student.sql',
 ]
 
 function sleep(ms) {

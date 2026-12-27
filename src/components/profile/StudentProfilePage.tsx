@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   BookOpen,
   CheckCircle2,
@@ -21,20 +21,27 @@ import {
   studentPublicProfilePath,
 } from '../../utils/authStorage'
 import { fileToAvatarDataUrl } from '../../utils/avatarUpload'
+import BookingsList from '../study/BookingsList'
 import ReferralWidget from '../study/ReferralWidget'
 import AccountPanel from './AccountPanel'
 import AvatarUpload from './AvatarUpload'
-import CefrLevelBadge from './CefrLevelBadge'
+import CefrRankHint from './CefrRankHint'
 import ProfileTabs, { type ProfileTabId } from './ProfileTabs'
 import StatCard from './StatCard'
+
+function tabFromSearch(value: string | null, isOwner: boolean): ProfileTabId {
+  if (!isOwner) return 'learning'
+  if (value === 'bookings' || value === 'account') return value
+  return 'learning'
+}
 
 export default function StudentProfilePage() {
   const { handle = '' } = useParams()
   const { user, logout, updateStudent, isLoading: authLoading } = useAuth()
   const { theme } = useTheme()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const shell = `landing-shell study-place min-h-svh ${theme === 'dark' ? 'dark' : ''}`
-  const [tab, setTab] = useState<ProfileTabId>('learning')
   const [avatarError, setAvatarError] = useState<string | null>(null)
   const [stored, setStored] = useState<PublicStudent | null>(null)
   const [profileLoading, setProfileLoading] = useState(true)
@@ -93,6 +100,14 @@ export default function StudentProfilePage() {
   const isOwner =
     user?.role === 'student' &&
     user.handle.toLowerCase() === profile.handle.toLowerCase()
+  const tab = tabFromSearch(searchParams.get('tab'), isOwner)
+  const setTab = (next: ProfileTabId) => {
+    if (next === 'learning') {
+      setSearchParams({}, { replace: true })
+      return
+    }
+    setSearchParams({ tab: next }, { replace: true })
+  }
 
   if (!profile.isPublicProfile && !isOwner) {
     return (
@@ -171,7 +186,7 @@ export default function StudentProfilePage() {
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         {needsPlacement ? (
-          <div className="mb-6 overflow-hidden rounded-3xl border border-brand/20 bg-gradient-to-r from-brand-light/80 to-white p-5 shadow-sm sm:p-6">
+          <div className="mb-6 overflow-hidden rounded-3xl border border-brand/20 bg-gradient-to-r from-brand-light/80 to-white p-5 shadow-sm sm:p-6 dark:border-indigo-300/25 dark:from-indigo-500/30 dark:to-[#1e293b]">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand text-white">
@@ -218,9 +233,18 @@ export default function StudentProfilePage() {
                   <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                     {live.fullName}
                   </h1>
-                  {cefrLevel ? (
-                    <CefrLevelBadge level={cefrLevel} size="lg" />
-                  ) : null}
+                  <CefrRankHint
+                    level={cefrLevel}
+                    size="lg"
+                    canTakePlacement={isOwner && !cefrLevel}
+                    onTakePlacement={() =>
+                      navigate('/placement', {
+                        state: {
+                          returnTo: studentPublicProfilePath(live.handle),
+                        },
+                      })
+                    }
+                  />
                 </div>
                 <p className="mt-0.5 text-sm font-semibold text-brand">
                   @{live.handle}
@@ -230,28 +254,8 @@ export default function StudentProfilePage() {
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">
-                    {(live.xp ?? 0).toLocaleString()} XP
+                    {(live.xp ?? 0).toLocaleString()} Stars
                   </div>
-                  {!cefrLevel && isOwner ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate('/placement', {
-                          state: {
-                            returnTo: studentPublicProfilePath(live.handle),
-                          },
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-brand/40 bg-brand-light/50 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-light"
-                    >
-                      No rank yet — take Placement
-                    </button>
-                  ) : null}
-                  {!cefrLevel && !isOwner ? (
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-muted">
-                      CEFR not set
-                    </div>
-                  ) : null}
                 </div>
                 {live.summary ? (
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink/90 sm:text-[15px]">
@@ -300,6 +304,7 @@ export default function StudentProfilePage() {
               active={tab}
               onChange={setTab}
               showAccount={isOwner}
+              showBookings={isOwner}
             />
 
             <div className="mt-5" role="tabpanel">
@@ -324,6 +329,18 @@ export default function StudentProfilePage() {
                     icon={CheckCircle2}
                     value={stats.testsCompleted}
                     label="Tests Completed"
+                  />
+                </div>
+              ) : null}
+              {tab === 'bookings' && isOwner ? (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted">
+                    Lesson requests and accepted lessons. Times are shown in your
+                    local timezone.
+                  </p>
+                  <BookingsList
+                    role="student"
+                    emptyHint="You have no upcoming tutor lessons. Book a slot from Find a Tutor."
                   />
                 </div>
               ) : null}

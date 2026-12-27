@@ -12,6 +12,7 @@ export type MediaKind =
   | 'banners'
   | 'news'
   | 'resumes'
+  | 'music'
 
 export function isDataUrl(value: unknown): value is string {
   return typeof value === 'string' && value.startsWith('data:')
@@ -34,6 +35,7 @@ const MEDIA_KINDS: readonly MediaKind[] = [
   'banners',
   'news',
   'resumes',
+  'music',
 ]
 
 export function isMediaKind(value: string): value is MediaKind {
@@ -62,6 +64,12 @@ export function contentTypeForName(name: string): string {
   if (ext === '.webp') return 'image/webp'
   if (ext === '.gif') return 'image/gif'
   if (ext === '.pdf') return 'application/pdf'
+  if (ext === '.mp3') return 'audio/mpeg'
+  if (ext === '.wav') return 'audio/wav'
+  if (ext === '.ogg') return 'audio/ogg'
+  if (ext === '.m4a') return 'audio/mp4'
+  if (ext === '.aac') return 'audio/aac'
+  if (ext === '.webm') return 'audio/webm'
   return 'application/octet-stream'
 }
 
@@ -101,24 +109,33 @@ function extForMime(mime: string, fallback: string): string {
   if (mime.includes('webp')) return 'webp'
   if (mime.includes('gif')) return 'gif'
   if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg'
+  if (mime.includes('mpeg') || mime.includes('mp3')) return 'mp3'
+  if (mime.includes('wav')) return 'wav'
+  if (mime.includes('ogg')) return 'ogg'
+  if (mime.includes('mp4') || mime.includes('m4a') || mime.includes('aac')) return 'm4a'
+  if (mime.includes('webm')) return 'webm'
   return fallback
 }
 
-export function parseDataUrl(dataUrl: string): { mime: string; buffer: Buffer } {
+export function parseDataUrl(
+  dataUrl: string,
+  maxBytes = MAX_BYTES,
+): { mime: string; buffer: Buffer } {
   const comma = dataUrl.indexOf(',')
   const header = comma >= 0 ? dataUrl.slice(0, comma) : 'data:application/octet-stream'
   const base64 = comma >= 0 ? dataUrl.slice(comma + 1) : ''
   if (!base64) throw new Error('Invalid file data')
   const mime = header.slice(5).split(';')[0] || 'application/octet-stream'
   const buffer = Buffer.from(base64, 'base64')
-  if (buffer.length > MAX_BYTES) {
-    throw new Error('File must be under 15MB')
+  if (buffer.length > maxBytes) {
+    throw new Error(`File must be under ${Math.round(maxBytes / (1024 * 1024))}MB`)
   }
   return { mime, buffer }
 }
 
 function fileName(kind: MediaKind, mime: string): string {
-  const fallback = kind === 'library' || kind === 'resumes' ? 'pdf' : 'jpg'
+  const fallback =
+    kind === 'library' || kind === 'resumes' ? 'pdf' : kind === 'music' ? 'mp3' : 'jpg'
   return `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${extForMime(mime, fallback)}`
 }
 
@@ -174,7 +191,10 @@ export async function saveDataUrl(
   if (!isDataUrl(dataUrl)) {
     throw new Error('Expected an uploaded file')
   }
-  const { mime, buffer } = parseDataUrl(dataUrl)
+  const { mime, buffer } = parseDataUrl(
+    dataUrl,
+    kind === 'music' ? 20 * 1024 * 1024 : MAX_BYTES,
+  )
   const name = fileName(kind, mime)
   const pathname = `${kind}/${name}`
   const blobUrl = await putVercelBlob(pathname, buffer, mime)

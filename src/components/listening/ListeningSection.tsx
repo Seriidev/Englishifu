@@ -20,6 +20,7 @@ import {
 import TestShell from '../toefl/TestShell'
 import { useAuth } from '../../auth/AuthContext'
 import { recordAccuracyAttempt } from '../../utils/studyProgressStats'
+import { recordExercise } from '../../utils/badgeProgress'
 import SectionTimer from '../toefl/SectionTimer'
 import ListeningTaskView from './ListeningTaskView'
 
@@ -105,6 +106,7 @@ export default function ListeningSection({
     (correct: number, total: number) => {
       setTimerRunning(false)
       recordAccuracyAttempt(user?.id ?? null, correct, total)
+      recordExercise(user?.id, 'listening')
       const score = toScore(correct, total)
       if (onComplete) {
         onComplete({

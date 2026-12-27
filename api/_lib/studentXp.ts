@@ -35,7 +35,7 @@ export async function exchangeXpForBoost(
   `
   const row = updated.rows[0] as { xp?: number } | undefined
   if (!row) {
-    return { ok: false, error: `You need ${XP_FOR_ONE_BOOST} XP to exchange for a Boost` }
+    return { ok: false, error: `You need ${XP_FOR_ONE_BOOST} Stars to exchange for a Boost` }
   }
   try {
     await sql`
@@ -57,7 +57,7 @@ export async function exchangeXpForBoost(
         ${'xp_exchange'},
         ${-XP_FOR_ONE_BOOST},
         ${'xp'},
-        ${`Exchanged ${XP_FOR_ONE_BOOST} XP for 1 Boost`}
+        ${`Exchanged ${XP_FOR_ONE_BOOST} Stars for 1 Boost`}
       )
     `
   } catch (err) {

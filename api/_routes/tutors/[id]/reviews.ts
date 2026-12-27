@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { applyCors } from '../../../_lib/auth.js'
+import { applyCors, getAuthenticatedUser } from '../../../_lib/auth.js'
 import { dbUnavailableResponse, isDbConfigured, sql } from '../../../_lib/db.js'
 import { publicMediaUrl } from '../../../_lib/saveMedia.js'
 
@@ -60,15 +60,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       row.student_avatar = publicMediaUrl(row.student_avatar)
     }
 
-    const avgRating =
-      rows.length > 0
-        ? rows.reduce((sum, r) => sum + Number(r.rating), 0) / rows.length
-        : 0
+    const stats = await sql`
+      SELECT
+        COUNT(*)::int AS total,
+        COALESCE(AVG(rating), 0) AS avg_rating
+      FROM reviews
+      WHERE tutor_id = ${tutorId}
+    `
+    const totalReviews = Number(stats.rows[0]?.total) || 0
+    const avgRating = Number(stats.rows[0]?.avg_rating) || 0
+
+    const viewer = await getAuthenticatedUser(req)
+    let alreadyReviewed = false
+    let viewerRating: number | null = null
+    if (viewer?.role === 'student') {
+      const mine = await sql`
+        SELECT rating FROM reviews
+        WHERE tutor_id = ${tutorId} AND student_id = ${viewer.id}
+        LIMIT 1
+      `
+      if (mine.rows[0]) {
+        alreadyReviewed = true
+        viewerRating = Number(mine.rows[0].rating)
+      }
+    }
 
     return res.status(200).json({
       reviews: rows,
       averageRating: Math.round(avgRating * 10) / 10,
-      totalReviews: rows.length,
+      totalReviews,
+      alreadyReviewed,
+      viewerRating,
     })
   } catch (err) {
     console.error('GET tutor reviews:', err)

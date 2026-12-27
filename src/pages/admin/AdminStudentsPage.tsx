@@ -60,8 +60,8 @@ export default function AdminStudentsPage() {
     <div>
       <h1 className={adminPageTitle}>Students</h1>
       <p className="mt-1 text-sm text-slate-500">
-        XP and best saved TOEFL Preparation score. Boost once a day per student — no extra
-        XP.
+        Stars and best saved TOEFL Preparation score. Boost once a day per student — no extra
+        Stars.
       </p>
       {error ? (
         <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
@@ -90,7 +90,7 @@ export default function AdminStudentsPage() {
           value={sort}
           onChange={setSort}
           options={[
-            { value: 'xp', label: 'Sort by XP' },
+            { value: 'xp', label: 'Sort by Stars' },
             { value: 'score', label: 'Sort by best score' },
             { value: 'streak', label: 'Sort by streak' },
             { value: 'name', label: 'Sort by name' },
@@ -140,7 +140,7 @@ export default function AdminStudentsPage() {
               <th className="px-3 py-3">Username</th>
               <th className="px-3 py-3">User ID</th>
               <th className="px-3 py-3">CEFR</th>
-              <th className="px-3 py-3">XP</th>
+              <th className="px-3 py-3">Stars</th>
               <th className="px-3 py-3">Boost</th>
               <th className="px-3 py-3">Best score</th>
               <th className="px-3 py-3">Account</th>

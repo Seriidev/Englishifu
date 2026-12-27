@@ -17,6 +17,7 @@ import { returnToFromState } from '../../utils/sectionReturn'
 import LeaveSectionModal from '../shared/LeaveSectionModal'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { requestTestFeedback } from '../../scoring/testFeedback'
+import { useAuth } from '../../auth/AuthContext'
 
 type Phase = 'section' | 'transition' | 'break' | 'analyzing'
 type AnalyzingStep = 'scoring' | 'report'
@@ -45,6 +46,7 @@ export default function FullTestOrchestrator() {
   const navigate = useNavigate()
   const returnTo = returnToFromState(useLocation().state)
   const { t, lang } = useLanguage()
+  const { user } = useAuth()
   const [startedAt] = useState(() => Date.now())
   const [analyzingStep, setAnalyzingStep] = useState<AnalyzingStep>('scoring')
   const pendingRef = useRef<Partial<Record<FullTestSection, Promise<SectionScore>>>>({})
@@ -96,7 +98,7 @@ export default function FullTestOrchestrator() {
       if (unmountedRef.current) return
       if (aiReport) full.aiReport = aiReport
 
-      saveFullTestResult(full)
+      saveFullTestResult(full, user?.id)
       void saveTestResult({
         testType: 'full-test',
         overallBandScore: full.overallBandScore,
@@ -110,7 +112,7 @@ export default function FullTestOrchestrator() {
       })
       navigate('/results', { state: { result: full, returnTo }, replace: true })
     },
-    [lang, navigate, returnTo, startedAt],
+    [lang, navigate, returnTo, startedAt, user?.id],
   )
 
   const handleSectionComplete = useCallback(

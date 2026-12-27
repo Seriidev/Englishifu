@@ -10,6 +10,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 import LangSwitcher from '../shared/LangSwitcher'
 import LeaveSectionModal from '../shared/LeaveSectionModal'
 import { stashPendingPlacement } from '../../utils/pendingPlacement'
+import { recordGrammarResult } from '../../utils/badgeProgress'
 import PlacementTestIntro from './PlacementTestIntro'
 import PlacementAwardModal from './PlacementAwardModal'
 
@@ -70,6 +71,7 @@ export default function PlacementTestFlow({ onExit }: Props) {
 
   const finish = async () => {
     const scored = scorePlacementAnswers(answers, questions)
+    recordGrammarResult(user?.id, scored.rawScore, scored.totalQuestions)
     const placement = {
       cefrLevel: scored.cefrLevel,
       completedAt: scored.completedAt,

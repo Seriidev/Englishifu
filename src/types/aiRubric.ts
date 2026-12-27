@@ -34,3 +34,5 @@ export type WritingAiTaskType =
   | 'build-sentence'
   | 'write-email'
   | 'academic-discussion'
+  | 'argumentative-essay'
+  | 'motivational-essay'

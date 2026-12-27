@@ -172,6 +172,8 @@ const SQL_FILES = [
   'sql/security_hardening.sql',
   'sql/assignments.sql',
   'sql/transfer_indexes.sql',
+  'sql/music_tracks.sql',
+  'sql/reviews_one_per_student.sql',
 ]
 
 async function migrateIfNeeded(url) {

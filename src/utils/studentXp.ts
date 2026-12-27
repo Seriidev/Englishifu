@@ -71,14 +71,21 @@ export function subscribeStudentXp(
   }
 }
 
-export async function fetchStudentLeaderboard(): Promise<{
+export type LeaderboardSort = 'stars' | 'boosts' | 'ranks'
+
+export async function fetchStudentLeaderboard(
+  sort: LeaderboardSort = 'stars',
+): Promise<{
   entries: LeaderboardEntry[]
   total: number
 }> {
-  const res = await fetch('/api/students/leaderboard', {
-    headers: authHeaders(),
-    credentials: 'include',
-  })
+  const res = await fetch(
+    `/api/students/leaderboard?sort=${encodeURIComponent(sort)}`,
+    {
+      headers: authHeaders(),
+      credentials: 'include',
+    },
+  )
   if (!res.ok) throw new Error(await parseError(res))
   const data = (await res.json()) as {
     entries?: LeaderboardEntry[]

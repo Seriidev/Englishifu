@@ -16,6 +16,7 @@ const TOPIC_LABEL: Record<VocabTopic, string> = {
   environment: 'Environment',
   history: 'History',
   toefl: 'TOEFL',
+  reading: 'Reading',
 }
 
 function posLabel(partOfSpeech: string) {
@@ -75,6 +76,14 @@ export default function VocabWordCard({
       </div>
 
       <p className="vocab-phonetic mt-2 text-sm">{item.phonetic}</p>
+
+      {item.translation ? (
+        <p className="mt-3 text-sm font-semibold text-indigo-600">{item.translation}</p>
+      ) : null}
+
+      {item.topic === 'reading' && item.definition ? (
+        <p className="vocab-example mt-3 text-sm leading-relaxed">{item.definition}</p>
+      ) : null}
 
       <p className="vocab-example-label mt-4 text-sm font-semibold">Example</p>
       <p className="vocab-example mt-1 text-sm leading-relaxed">{item.example}</p>

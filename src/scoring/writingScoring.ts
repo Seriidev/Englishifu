@@ -32,7 +32,13 @@ export async function scoreWritingWithAI(
     body: JSON.stringify({ taskType, prompt, studentResponse, language }),
   })
   if (!response.ok) {
-    const detail = await response.text().catch(() => '')
+    let detail = ''
+    try {
+      const data = (await response.json()) as { error?: string }
+      detail = data.error ?? ''
+    } catch {
+      detail = await response.text().catch(() => '')
+    }
     throw new Error(detail || 'Scoring failed')
   }
   return response.json() as Promise<WritingRubricScore>

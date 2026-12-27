@@ -111,14 +111,14 @@ async function grantReferralPair(referralId: number, referrerId: string, invited
     userId: referrerId,
     type: 'referral_reward',
     title: 'Referral credit earned',
-    message: `A friend finished their first lesson. You earned ${REFERRAL_CREDIT} discount credit and ${REFERRAL_XP} XP.`,
+    message: `A friend finished their first lesson. You earned ${REFERRAL_CREDIT} discount credit and ${REFERRAL_XP} Stars.`,
     linkPath: '/study/settings',
   })
   await createNotification({
     userId: invitedId,
     type: 'referral_reward',
     title: 'Welcome credit unlocked',
-    message: `Thanks for taking your first lesson. You earned ${REFERRAL_CREDIT} discount credit and ${REFERRAL_XP} XP.`,
+    message: `Thanks for taking your first lesson. You earned ${REFERRAL_CREDIT} discount credit and ${REFERRAL_XP} Stars.`,
     linkPath: '/study/settings',
   })
 }

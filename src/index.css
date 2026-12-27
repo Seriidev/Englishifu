@@ -222,6 +222,16 @@ button.vocab-chip:hover {
   color: #334155;
 }
 
+.essay-tips-toggle {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.essay-tips-toggle:hover,
+.essay-tips-toggle[aria-expanded='true'] {
+  background: #d1fae5;
+}
+
 .essay-rule {
   border-bottom: 1px dashed #c5cdd8;
 }
@@ -253,14 +263,33 @@ textarea.essay-line {
 .study-place.dark input.essay-line,
 .study-place.dark textarea.essay-line {
   background-color: transparent;
-  border-color: transparent;
+  border: 0;
+  border-radius: 0;
   color: #f8fafc;
   box-shadow: none;
 }
 
 .study-place.dark .essay-tips {
-  background: rgb(16 185 129 / 0.12);
+  background: #12352c;
   color: #d1fae5;
+}
+
+.study-place.dark .essay-tips-toggle {
+  background: rgb(16 185 129 / 0.16);
+  color: #6ee7b7;
+}
+
+.study-place.dark .essay-tips-toggle:hover,
+.study-place.dark .essay-tips-toggle[aria-expanded='true'] {
+  background: rgb(16 185 129 / 0.28);
+}
+
+.study-place.dark .essay-coach .bg-indigo-50 {
+  background-color: rgb(99 102 241 / 0.18);
+}
+
+.study-place.dark .essay-coach .text-indigo-700 {
+  color: #c7d2fe;
 }
 
 .study-place.dark button.welcome-slide-control {
@@ -314,6 +343,39 @@ textarea.essay-line {
   background-color: #ffffff;
 }
 
+.reader-paper {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #1e293b;
+}
+
+.study-place.dark .reader-paper,
+.study-place.dark .reader-paper.bg-white,
+.study-place.dark .bg-white.reader-paper {
+  background-color: #ffffff;
+  color: #1e293b;
+  color-scheme: light;
+}
+
+.study-place.dark .reader-paper .text-ink,
+.study-place.dark .reader-paper .text-slate-900,
+.study-place.dark .reader-paper .text-slate-800,
+.study-place.dark .reader-paper .text-slate-700 {
+  color: #1e293b;
+}
+
+.study-place.dark .reader-paper .text-slate-600,
+.study-place.dark .reader-paper .text-slate-500,
+.study-place.dark .reader-paper .text-slate-400,
+.study-place.dark .reader-paper .text-muted {
+  color: #64748b;
+}
+
+.study-place.dark .reader-paper iframe {
+  background-color: #ffffff;
+  color-scheme: light;
+}
+
 .study-place.dark .text-ink,
 .study-place.dark .text-slate-900,
 .study-place.dark .text-slate-800 {
@@ -331,6 +393,24 @@ textarea.essay-line {
 .study-place.dark .text-indigo-600,
 .study-place.dark .text-indigo-700 {
   color: #a5b4fc;
+}
+
+.study-place.dark .text-brand {
+  color: #c7d2fe;
+}
+
+.study-place.dark .bg-brand-light,
+.study-place.dark .bg-brand-light\/40,
+.study-place.dark .bg-brand-light\/50,
+.study-place.dark .bg-brand-light\/60,
+.study-place.dark .hover\:bg-brand-light:hover {
+  background-color: rgb(99 102 241 / 0.28);
+}
+
+.study-place.dark .from-brand-light,
+.study-place.dark .from-brand-light\/80 {
+  --tw-gradient-from: rgb(99 102 241 / 0.34);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
 
 .study-place.dark .bg-indigo-50.text-indigo-600,
@@ -386,8 +466,8 @@ textarea.essay-line {
   background-color: rgb(127 29 29 / 0.25);
 }
 
-.study-place.dark input:not([type='checkbox']):not([type='radio']):not([type='range']),
-.study-place.dark textarea,
+.study-place.dark input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.essay-line),
+.study-place.dark textarea:not(.essay-line),
 .study-place.dark select {
   background-color: #0f172a;
   color: var(--sp-text);

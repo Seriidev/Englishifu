@@ -109,6 +109,15 @@ async function createBookingReview(
     })
   }
 
+  const existing = await sql`
+    SELECT 1 FROM reviews
+    WHERE student_id = ${studentId} AND tutor_id = ${booking.tutor_id}
+    LIMIT 1
+  `
+  if (existing.rows.length > 0) {
+    return res.status(409).json({ error: 'You already reviewed this teacher' })
+  }
+
   const { rows } = await sql`
     INSERT INTO reviews (booking_id, tutor_id, student_id, rating, comment)
     VALUES (
@@ -155,6 +164,15 @@ async function createProfileReview(
     return res.status(400).json({
       error: 'You can review a teacher after a completed lesson',
     })
+  }
+
+  const existing = await sql`
+    SELECT 1 FROM reviews
+    WHERE student_id = ${studentId} AND tutor_id = ${tutorId}
+    LIMIT 1
+  `
+  if (existing.rows.length > 0) {
+    return res.status(409).json({ error: 'You already reviewed this teacher' })
   }
 
   const { rows } = await sql`

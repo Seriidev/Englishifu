@@ -36,7 +36,6 @@ import StudyPlaceLayout from './components/study/StudyPlaceLayout'
 import StudyPlaceHome from './pages/StudyPlaceHome'
 import StudyBadgesPage from './pages/StudyBadgesPage'
 import StudyEssayPage from './pages/StudyEssayPage'
-import StudyCertificatesPage from './pages/StudyCertificatesPage'
 import FindTutorPage from './pages/FindTutorPage'
 import StudyTutorDetailPage from './pages/StudyTutorDetailPage'
 import SpeakingClubPage from './pages/SpeakingClubPage'
@@ -57,6 +56,7 @@ import AdminTutorsDirectoryPage from './pages/admin/AdminTutorsDirectoryPage'
 import AdminStudentsPage from './pages/admin/AdminStudentsPage'
 import AdminBannersPage from './pages/admin/AdminBannersPage'
 import AdminBooksPage from './pages/admin/AdminBooksPage'
+import AdminMusicPage from './pages/admin/AdminMusicPage'
 import AdminReferralsPage from './pages/admin/AdminReferralsPage'
 import AdminNewsPage from './pages/admin/AdminNewsPage'
 import AdminSpeakingClubPage from './pages/admin/AdminSpeakingClubPage'
@@ -75,6 +75,9 @@ import StudyHomeworkPage from './pages/StudyHomeworkPage'
 import AdminTasksPage from './pages/admin/AdminTasksPage'
 import Seo from './seo/Seo'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
+import InfoPage from './pages/info/InfoPage'
+import ContactSupportPage from './pages/info/ContactSupportPage'
+import { BlogArticlePage, BlogIndexPage } from './pages/info/BlogPages'
 
 function LandingPage() {
   return (
@@ -174,6 +177,19 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/help" element={<InfoPage slug="help" />} />
+        <Route path="/support" element={<ContactSupportPage />} />
+        <Route path="/pricing" element={<InfoPage slug="pricing" />} />
+        <Route path="/student-guide" element={<InfoPage slug="student-guide" />} />
+        <Route path="/story" element={<InfoPage slug="story" />} />
+        <Route path="/careers" element={<InfoPage slug="careers" />} />
+        <Route path="/partners" element={<InfoPage slug="partners" />} />
+        <Route path="/blog" element={<BlogIndexPage />} />
+        <Route path="/blog/:slug" element={<BlogArticlePage />} />
+        <Route path="/getting-started" element={<InfoPage slug="getting-started" />} />
+        <Route path="/toefl-prep" element={<InfoPage slug="toefl-prep" />} />
+        <Route path="/tutor-matching" element={<InfoPage slug="tutor-matching" />} />
+        <Route path="/payments" element={<InfoPage slug="payments" />} />
         <Route path="/placement" element={<PlacementPage />} />
         <Route path="/toefl" element={<ToeflHub />} />
         <Route path="/full-test" element={<FullTestOrchestrator />} />
@@ -218,7 +234,7 @@ export default function App() {
           <Route path="homework" element={<StudyHomeworkPage />} />
           <Route path="progress" element={<Navigate to="/study/essay" replace />} />
           <Route path="badges" element={<StudyBadgesPage />} />
-          <Route path="certificates" element={<StudyCertificatesPage />} />
+          <Route path="certificates" element={<Navigate to="/study/badges" replace />} />
           <Route path="level-test" element={<StudyLevelTestPage />} />
           <Route path="leaderboard" element={<StudyLeaderboardPage />} />
           <Route path="vocabulary" element={<StudyVocabularyPage />} />
@@ -290,6 +306,7 @@ export default function App() {
           <Route path="tasks" element={<AdminTasksPage />} />
           <Route path="banners" element={<AdminBannersPage />} />
           <Route path="books" element={<AdminBooksPage />} />
+          <Route path="music" element={<AdminMusicPage />} />
           <Route path="referrals" element={<AdminReferralsPage />} />
           <Route path="news" element={<AdminNewsPage />} />
           <Route path="speaking-club" element={<AdminSpeakingClubPage />} />

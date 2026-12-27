@@ -8,6 +8,8 @@ export interface LeaderboardEntry {
   avatarUrl?: string
   xp: number
   cefrLevel?: CefrLevel
+  dailyBonusClaimedToday?: boolean
+  boostCount?: number
   isCurrentUser?: boolean
 }
 
@@ -19,6 +21,7 @@ export interface VocabWord {
   definition: string
   example: string
   topic: VocabTopic
+  translation?: string
 }
 
 export type VocabTopic =
@@ -29,6 +32,7 @@ export type VocabTopic =
   | 'science'
   | 'conversation'
   | 'toefl'
+  | 'reading'
 
 export type LibraryCategory =
   | 'literature'
